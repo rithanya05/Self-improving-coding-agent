@@ -1,0 +1,3 @@
+# Optional tooling for security/sbom — generate_sbom.py itself is
+# stdlib-only. pip-audit powers vulnerability-report.json.
+pip-audit>=2.7

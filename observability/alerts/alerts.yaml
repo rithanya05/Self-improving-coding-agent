@@ -1,0 +1,51 @@
+# observability/alerts/alerts.yaml — Prometheus alert rules.
+# These fire when the bot is degrading, so you hear about it before
+# users do. Thresholds match the project's own gates: precision 0.80
+# is the eval gate, 0.85/0.60 are the calibrated-action thresholds.
+groups:
+  - name: self-improving-agent
+    rules:
+      - alert: EvalPrecisionLow
+        expr: agent_precision < 0.80
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Precision below the 0.80 eval gate"
+          description: "Precision over feedback rounds is {{ $value }}. The nightly eval would fail at this level."
+
+      - alert: EvalGateFailed
+        expr: agent_eval_gate_pass == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nightly eval gate failed"
+          description: "The latest eval run failed the precision/recall gate. Prompt, model, or threshold changes are blocked until it passes."
+
+      - alert: QueueDepthHigh
+        expr: agent_queue_depth > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Scan queue backing up"
+          description: "Queue depth is {{ $value }} jobs. Workers may be down or too slow."
+
+      - alert: LLMErrorsHigh
+        expr: rate(agent_llm_errors_total[5m]) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM error rate high"
+          description: "LLM calls are failing at {{ $value }} errors/sec. The rule-based fallback is covering, but triage quality drops."
+
+      - alert: ScanLatencyHigh
+        expr: histogram_quantile(0.95, rate(agent_scan_duration_seconds_bucket[5m])) > 120
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Scan latency p95 above 120s"
+          description: "95th-percentile scan time is {{ $value }}s. Check the worker and the LLM."

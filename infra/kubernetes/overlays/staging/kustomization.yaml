@@ -1,0 +1,14 @@
+# infra/kubernetes/overlays/staging/kustomization.yaml
+#   kubectl apply -k infra/kubernetes/overlays/staging
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+namePrefix: staging-
+replicas:
+  - name: agent-api
+    count: 1
+  - name: agent-worker
+    count: 1
+  - name: agent-dashboard
+    count: 1

@@ -1,0 +1,35 @@
+# plugins/registry.yaml — the registry of community plugins.
+# Each plugin adds detection rules without touching core code.
+# The plugin loader (plugins/sdk) reads this file at startup and loads
+# every plugin with enabled: true. To add a plugin, drop its folder
+# under plugins/ and add an entry here. Plugin rule IDs start at
+# RULE101 so they never collide with the core rules RULE001-RULE012.
+plugins:
+  - name: example-rule
+    version: 0.1.0
+    description: Sample plugin — flags print() in production code (RULE101)
+    path: plugins/examples/example-rule
+    rules:
+      - RULE101
+    author: community
+    enabled: true
+
+  - name: security-rules
+    version: 0.1.0
+    description: Extra security detection rules (template, not yet built)
+    entry_point: plugins.security_rules
+    rules:
+      - RULE102
+      - RULE103
+    author: community
+    enabled: false
+
+  - name: style-rules
+    version: 0.1.0
+    description: Style and maintainability rules (template, not yet built)
+    entry_point: plugins.style_rules
+    rules:
+      - RULE201
+      - RULE202
+    author: community
+    enabled: false

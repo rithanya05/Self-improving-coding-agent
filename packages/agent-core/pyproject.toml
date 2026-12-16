@@ -1,0 +1,22 @@
+# packages/agent-core/pyproject.toml
+# NOTE: sibling packages (agent-*) are deliberately NOT listed as
+# dependencies anywhere in this repo. CI installs packages/* in
+# alphabetical order, so agent-action installs before agent-core;
+# a declared "agent-core" dependency would make pip look for it on
+# PyPI instead of using the local folder. The workflow loop installs
+# every sibling, so imports still resolve.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-core"
+version = "0.1.0"
+description = "Self Improving Coding Agent — shared models, config, logging, storage"
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["agent_core*"]

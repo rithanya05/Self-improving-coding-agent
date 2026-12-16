@@ -1,0 +1,40 @@
+# Root pyproject.toml — repo-wide tool config.
+# The twelve packages each have their own pyproject.toml under
+# packages/agent-*/; this file configures ruff + pytest for the
+# whole monorepo and carries the project metadata.
+
+[project]
+name = "self-improving-coding-agent"
+version = "0.1.0"
+description = "Self-hosted GitHub bot that finds errors in repo code and fixes them — your code never leaves your infrastructure."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Rithanya T" }]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = ["sample_repos", "results", "drafts"]
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes. I: import sorting. B: bugbear.
+# S: bandit security checks (the agent should pass its own rules).
+select = ["E", "F", "I", "B", "S"]
+ignore = [
+    "S603",  # subprocess without shell — git calls are list-form
+    "S607",  # partial executable path — git/docker from PATH is intended
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert and subprocess freely.
+"tests/**" = ["S101", "S603", "S607"]
+# Seeded demo bugs are intentional fixtures, never linted.
+"sample_repos/**" = ["ALL"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "load: performance tests, run manually (pytest -m load), excluded from CI",
+]

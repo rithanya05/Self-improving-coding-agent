@@ -1,0 +1,16 @@
+# packages/agent-analytics/pyproject.toml
+# Sibling packages are not declared as dependencies — see the note in
+# packages/agent-core/pyproject.toml (CI install order / PyPI lookup).
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-analytics"
+version = "0.1.0"
+description = "Self Improving Coding Agent — repo-health scoring and reports"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["agent_analytics*"]

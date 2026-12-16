@@ -1,0 +1,36 @@
+# prod.yaml — production settings for Self Improving Coding Agent.
+# Same keys as dev.yaml, production values. Secrets come from the
+# environment or the cluster secret store — never write them here.
+environment: prod
+
+llm:
+  provider: ollama
+  ollama_url: ${OLLAMA_URL}
+  ollama_model: codellama
+  fallback: rule_based
+  timeout_seconds: 120
+
+detection:
+  auto_fix_confidence: 0.85
+  notify_confidence: 0.60
+  rules: all
+
+rag:
+  backend: pgvector
+  embedding: hashed
+  embedding_dim: 4096
+  top_k: 2
+
+storage:
+  database_url: ${DATABASE_URL}   # PostgreSQL, from the environment
+
+sandbox:
+  enabled: true   # Docker sandbox + proof-of-exploit gate
+  timeout_seconds: 120
+
+eval:
+  min_precision: 0.80
+  min_recall: 0.80
+
+logging:
+  level: INFO

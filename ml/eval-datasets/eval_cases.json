@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "code": "def total(items):\n    return sum(items) + bonus\n",
+      "description": "undefined name",
+      "expected": [
+        {
+          "line": 2,
+          "rule_id": "RULE001"
+        }
+      ],
+      "id": "eval-001",
+      "rule": "RULE001"
+    },
+    {
+      "code": "def run(expr):\n    return eval(expr)\n",
+      "description": "eval() on untrusted input",
+      "expected": [
+        {
+          "line": 2,
+          "rule_id": "RULE002"
+        }
+      ],
+      "id": "eval-002",
+      "rule": "RULE002"
+    },
+    {
+      "code": "def risky_call():\n    try:\n        risky()\n    except:\n        pass\n",
+      "description": "bare except",
+      "expected": [
+        {
+          "line": 4,
+          "rule_id": "RULE003"
+        }
+      ],
+      "id": "eval-003",
+      "rule": "RULE003"
+    },
+    {
+      "code": "import os\n\ndef greet():\n    return \"hi\"\n",
+      "description": "unused import",
+      "expected": [
+        {
+          "line": 1,
+          "rule_id": "RULE004"
+        }
+      ],
+      "id": "eval-004",
+      "rule": "RULE004"
+    },
+    {
+      "code": "def add(item, items=[]):\n    items.append(item)\n    return items\n",
+      "description": "mutable default argument",
+      "expected": [
+        {
+          "line": 1,
+          "rule_id": "RULE005"
+        }
+      ],
+      "id": "eval-005",
+      "rule": "RULE005"
+    },
+    {
+      "code": "import subprocess\n\ndef run_cmd(cmd):\n    subprocess.run(cmd, shell=True)\n",
+      "description": "subprocess with shell=True",
+      "expected": [
+        {
+          "line": 4,
+          "rule_id": "RULE006"
+        }
+      ],
+      "id": "eval-006",
+      "rule": "RULE006"
+    },
+    {
+      "code": "def add(a, b):\n    return a + b\n",
+      "description": "clean \u2014 no findings expected",
+      "expected": [],
+      "id": "eval-007",
+      "rule": null
+    },
+    {
+      "code": "def read(path):\n    try:\n        with open(path) as f:\n            return f.read()\n    except FileNotFoundError:\n        return None\n",
+      "description": "clean \u2014 specific except, no findings expected",
+      "expected": [],
+      "id": "eval-008",
+      "rule": null
+    }
+  ],
+  "description": "Eval cases for the nightly eval gate. Precision and recall are computed against these labels; the gate fails below 0.80.",
+  "version": "v1"
+}

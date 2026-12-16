@@ -1,0 +1,19 @@
+# packages/agent-sandbox/pyproject.toml
+# Sibling packages are not declared as dependencies — see the note in
+# packages/agent-core/pyproject.toml (CI install order / PyPI lookup).
+# Code for this package is not delivered yet; dependencies stay empty
+# until its imports are known. This file exists so the CI install loop
+# over packages/* does not fail on a folder with no pyproject.toml.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-sandbox"
+version = "0.1.0"
+description = "Self Improving Coding Agent — sandboxed execution / proof-of-exploit verification"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["agent_sandbox*"]

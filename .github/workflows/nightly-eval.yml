@@ -1,0 +1,37 @@
+# Nightly eval — the gate. Runs the agent on the seeded repos, measures
+# precision / recall / F1, and FAILS the job when precision drops below
+# the last good run. A failing nightly is what blocks a bad prompt,
+# model, or threshold change from ever shipping.
+name: Nightly eval
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC every night
+  workflow_dispatch:      # run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: Eval harness + gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install packages
+        run: |
+          python -m pip install --upgrade pip
+          for pkg in packages/*/; do pip install -e "$pkg"; done
+      - name: Run eval on seeded repos
+        # scripts/eval.py exits non-zero when precision < --fail-under.
+        run: python scripts/eval.py --dataset ml/eval-datasets --out results/eval_report.md --fail-under 0.80
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: results/eval_report.md

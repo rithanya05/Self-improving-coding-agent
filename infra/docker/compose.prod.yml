@@ -1,0 +1,59 @@
+# infra/docker/compose.prod.yml — production stack on one host.
+#   docker compose -f infra/docker/compose.prod.yml up -d
+# No bind mounts, no published database ports, restart always.
+# Secrets come from the host .env (never committed).
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    ports: ["8000:8000"]
+    restart: always
+    env_file: ../../.env
+    environment:
+      DATABASE_URL: postgresql://agent:${POSTGRES_PASSWORD}@postgres:5432/agent
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [postgres, redis]
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.worker
+    restart: always
+    deploy:
+      replicas: 2
+    env_file: ../../.env
+    environment:
+      DATABASE_URL: postgresql://agent:${POSTGRES_PASSWORD}@postgres:5432/agent
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [postgres, redis]
+
+  dashboard:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.dashboard
+    ports: ["8501:8501"]
+    restart: always
+    env_file: ../../.env
+    environment:
+      DATABASE_URL: postgresql://agent:${POSTGRES_PASSWORD}@postgres:5432/agent
+    depends_on: [postgres]
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    # no ports: internal only
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: always
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: agent
+    # no ports: internal only
+    volumes:
+      - postgres-prod-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-prod-data:

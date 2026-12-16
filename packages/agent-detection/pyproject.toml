@@ -1,0 +1,23 @@
+# packages/agent-detection/pyproject.toml
+# Sibling packages are not declared as dependencies — see the note in
+# packages/agent-core/pyproject.toml (CI install order / PyPI lookup).
+# Ruff and OpenAI stay optional: the Ruff runner returns [] when the
+# binary is absent, and Tier 2 falls back to the rule-based review
+# when no LLM provider is reachable.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-detection"
+version = "0.1.0"
+description = "Self Improving Coding Agent — RULE001-RULE012, Ruff Tier 1, LLM Tier 2 triage"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["openai>=1.0"]
+ruff = ["ruff"]
+
+[tool.setuptools.packages.find]
+include = ["agent_detection*"]

@@ -1,0 +1,31 @@
+# ml/registry.yaml — prompt registry.
+# Which prompt version is active, and the eval gate a new version
+# must pass before it can become active. (Plugin rules live in
+# plugins/registry.yaml — different file, different job.)
+prompts:
+  detect:
+    active: v1
+    path: ml/prompts/detect/v1.md
+    model: codellama
+    versions:
+      - version: v1
+        status: active
+        eval:
+          dataset: ml/eval-datasets/eval_cases.json
+          min_precision: 0.80
+          min_recall: 0.80
+  fix:
+    active: v1
+    path: ml/prompts/fix/v1.md
+    model: codellama
+    versions:
+      - version: v1
+        status: active
+        eval:
+          dataset: ml/eval-datasets/eval_cases.json
+          min_precision: 0.80
+          min_recall: 0.80
+
+# Adding v2: write ml/prompts/<name>/v2.md, add it here as
+# status: candidate, run scripts/eval.py — it becomes active
+# only if precision and recall both stay >= 0.80.

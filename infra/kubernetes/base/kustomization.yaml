@@ -1,0 +1,12 @@
+# infra/kubernetes/base/kustomization.yaml — shared manifests.
+# Environments patch this via overlays/<env>/kustomization.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: self-improving-agent
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - api-deployment.yaml
+  - worker-deployment.yaml
+  - dashboard-deployment.yaml
+  - service.yaml

@@ -1,0 +1,12 @@
+# Production overrides — deploy.yml: helm upgrade --install -f values-prod.yaml
+# Prod deploys require approval via the GitHub `prod` environment.
+api:
+  replicas: 3
+worker:
+  replicas: 4
+dashboard:
+  replicas: 1
+
+resources:
+  requests: { cpu: "500m", memory: "1Gi" }
+  limits: { cpu: "2", memory: "2Gi" }

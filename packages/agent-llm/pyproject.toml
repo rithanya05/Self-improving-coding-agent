@@ -1,0 +1,21 @@
+# packages/agent-llm/pyproject.toml
+# Sibling packages are not declared as dependencies — see the note in
+# packages/agent-core/pyproject.toml (CI install order / PyPI lookup).
+# OpenAI stays optional: Ollama/vLLM are plain HTTP and every provider
+# degrades to the labelled rule-based fallback when unreachable.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-llm"
+version = "0.1.0"
+description = "Self Improving Coding Agent — pluggable LLM providers (Ollama/OpenAI/vLLM), router, latency/cost tracking"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+openai = ["openai>=1.0"]
+
+[tool.setuptools.packages.find]
+include = ["agent_llm*"]

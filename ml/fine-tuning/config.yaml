@@ -1,0 +1,35 @@
+# fine-tuning/config.yaml — fine-tune a small code model on the project's
+# own bug-fix pairs. Optional and later: you need hundreds of accepted
+# fix pairs before this is worth doing. The fine-tuned model only ships
+# if the nightly eval still passes precision >= 0.80.
+base_model: codellama/CodeLlama-7b-Python-hf
+method: lora
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+training:
+  epochs: 3
+  learning_rate: 0.0002
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  max_seq_length: 1024
+  warmup_ratio: 0.03
+  logging_steps: 10
+  save_steps: 100
+
+data:
+  train_file: data/train.jsonl   # buggy code -> fixed code pairs
+  eval_file: data/eval.jsonl
+  min_pairs: 200   # do not train below this; too little data hurts
+
+output:
+  dir: models/fine-tuned
+  save_total_limit: 2
+
+eval:
+  min_precision: 0.80
+  min_recall: 0.80

@@ -1,47 +1,46 @@
-﻿# Python
+# .gitignore — files Git should never track.
+# Anything generated, secret, or machine-specific goes here.
+# .gitkeep files are the opposite: they keep empty folders IN git.
+
+# Python
 __pycache__/
 *.py[cod]
-*.egg-info/
-dist/
+*$py.class
+*.so
+.Python
 build/
+dist/
+*.egg-info/
+.eggs/
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
+ENV/
 
-# Environment secrets
+# Secrets and local settings — never commit these.
+# (.env.example is NOT ignored, so the template still commits.)
 .env
-.env.*
-!.env.example
+*.pem
+*.key
 
-# Testing
+# Runtime data — regenerated on every run
+.agent_chroma/
+agent.db
+*.log
+
+# Tests and coverage
 .pytest_cache/
 .coverage
 htmlcov/
+coverage.xml
 
-# Type checking
+# Type checkers and linters
 .mypy_cache/
-
-# Linting
 .ruff_cache/
 
-# IDE
+# Editors and OS
 .vscode/
 .idea/
-
-# Logs
-*.log
-
-# Databases
-*.db
-*.sqlite3
-
-# Model artifacts
-*.pt
-*.pth
-*.onnx
-*.safetensors
-
-# Temporary files
-tmp/
-temp/
+.DS_Store
+Thumbs.db

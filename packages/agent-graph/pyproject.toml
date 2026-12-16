@@ -1,0 +1,23 @@
+# packages/agent-graph/pyproject.toml
+# Sibling packages are not declared as dependencies — see the note in
+# packages/agent-core/pyproject.toml (CI install order / PyPI lookup).
+# langgraph-checkpoint-sqlite stays optional: checkpoints fall back to
+# the in-memory saver with a logged warning when it is not installed.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-graph"
+version = "0.1.0"
+description = "Self Improving Coding Agent — LangGraph workflow and checkpoints"
+requires-python = ">=3.12"
+dependencies = [
+    "langgraph>=0.2",
+]
+
+[project.optional-dependencies]
+sqlite-checkpoints = ["langgraph-checkpoint-sqlite"]
+
+[tool.setuptools.packages.find]
+include = ["agent_graph*"]

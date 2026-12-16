@@ -1,0 +1,7 @@
+# Staging overrides — deploy.yml: helm upgrade --install -f values-staging.yaml
+api:
+  replicas: 1
+worker:
+  replicas: 1
+dashboard:
+  replicas: 1

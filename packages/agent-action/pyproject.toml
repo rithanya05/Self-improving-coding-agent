@@ -1,0 +1,17 @@
+# packages/agent-action/pyproject.toml
+# Sibling packages are not declared as dependencies — see the note in
+# packages/agent-core/pyproject.toml (CI install order / PyPI lookup).
+# github_pr.py is stdlib-only, so no external dependencies.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-action"
+version = "0.1.0"
+description = "Self Improving Coding Agent — calibrated auto-fix / notify / log routing"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["agent_action*"]

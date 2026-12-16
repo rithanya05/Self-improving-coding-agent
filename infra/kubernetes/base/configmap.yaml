@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-config
+  namespace: self-improving-agent
+data:
+  AGENT_LLM: "ollama"
+  OLLAMA_URL: "http://ollama:11434"
+  OLLAMA_MODEL: "codellama"
+  REDIS_URL: "redis://redis:6379/0"
+  # DATABASE_URL and tokens come from a Secret, never a ConfigMap.

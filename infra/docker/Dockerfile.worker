@@ -1,0 +1,19 @@
+# infra/docker/Dockerfile.worker — Celery scan worker image.
+# Needs git at runtime: the worker clones repos to scan them.
+FROM python:3.12-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+COPY packages/ packages/
+RUN for pkg in packages/agent-*/; do pip install --no-cache-dir "$pkg"; done \
+    && pip install --no-cache-dir celery redis pyyaml sqlalchemy psycopg[binary]
+
+COPY apps/ apps/
+COPY config/ config/
+COPY ml/ ml/
+
+CMD ["celery", "-A", "apps.worker.main", "worker", "--loglevel=info"]

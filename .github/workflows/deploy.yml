@@ -1,0 +1,50 @@
+# Deploy — manual, from the Actions tab. Pick staging or prod.
+# Prod deploys need an approver: set required reviewers on the
+# "prod" environment in the repo's Settings > Environments.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        required: true
+        default: staging
+        options: [staging, prod]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+      - name: Write kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Helm deploy
+        # values-staging.yaml / values-prod.yaml live in the chart folder.
+        run: |
+          helm upgrade --install self-improving-agent \
+            infra/helm/self-improving-agent \
+            --namespace self-improving-agent-${{ inputs.environment }} \
+            --create-namespace \
+            --values infra/helm/self-improving-agent/values-${{ inputs.environment }}.yaml \
+            --wait --timeout 10m
+      - name: Verify rollout
+        run: |
+          kubectl rollout status deployment/self-improving-agent-api \
+            -n self-improving-agent-${{ inputs.environment }} --timeout=5m
+          kubectl rollout status deployment/self-improving-agent-worker \
+            -n self-improving-agent-${{ inputs.environment }} --timeout=5m

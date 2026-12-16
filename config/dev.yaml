@@ -1,0 +1,36 @@
+# dev.yaml — local development settings for Self Improving Coding Agent.
+# The config loader reads this file; environment variables override it.
+environment: dev
+
+llm:
+  provider: ollama
+  ollama_url: http://localhost:11434
+  ollama_model: codellama
+  fallback: rule_based   # rule-based fallback when Ollama is unreachable
+  timeout_seconds: 60
+
+detection:
+  auto_fix_confidence: 0.85
+  notify_confidence: 0.60
+  rules: all
+
+rag:
+  backend: chroma
+  persist_dir: .agent_chroma
+  embedding: hashed
+  embedding_dim: 4096
+  top_k: 2
+
+storage:
+  database_url: sqlite:///agent.db
+
+sandbox:
+  enabled: false   # compile-only verification in dev; Docker sandbox in prod
+  timeout_seconds: 30
+
+eval:
+  min_precision: 0.80
+  min_recall: 0.80
+
+logging:
+  level: DEBUG

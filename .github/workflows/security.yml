@@ -1,0 +1,47 @@
+# Security — SAST, dependency scan, secret scan, SBOM.
+# Runs on every push to main, every PR, and weekly on Mondays.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"   # 03:00 UTC every Monday
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: SAST + dependency + secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install scanners
+        run: pip install bandit pip-audit
+      - name: Bandit (SAST, medium severity and above)
+        run: |
+          mkdir -p results
+          bandit -r packages apps -ll -f txt -o results/bandit.txt
+      - name: pip-audit (vulnerable dependencies)
+        # Fails the job if a vulnerable dependency is found.
+        run: pip-audit --format json --output results/pip-audit.json
+      - name: Gitleaks (secrets in the repo)
+        uses: gitleaks/gitleaks-action@v2
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: results/sbom.spdx.json
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: results/
