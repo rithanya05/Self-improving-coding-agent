@@ -15,6 +15,7 @@ module is the bridge from human feedback to the next prompt version:
     stays with the eval gate, so a bad prompt update cannot ship
     itself.
 """
+
 from __future__ import annotations
 
 import re
@@ -24,8 +25,7 @@ from pathlib import Path
 __all__ = ["feedback_examples", "render_examples", "write_prompt_version"]
 
 
-def feedback_examples(conn: sqlite3.Connection, rule_id: str,
-                      limit: int = 5) -> dict:
+def feedback_examples(conn: sqlite3.Connection, rule_id: str, limit: int = 5) -> dict:
     """Most recent accepted/rejected findings for a rule, with snippets."""
     out = {"accepted": [], "rejected": []}
     for verdict, key in (("accept", "accepted"), ("reject", "rejected")):
@@ -36,7 +36,8 @@ def feedback_examples(conn: sqlite3.Connection, rule_id: str,
                LEFT JOIN findings f ON f.id = fb.finding_id
                WHERE fb.rule_id = ? AND fb.verdict = ?
                ORDER BY fb.id DESC LIMIT ?""",
-            (rule_id, verdict, limit)).fetchall()
+            (rule_id, verdict, limit),
+        ).fetchall()
         out[key] = [dict(r) for r in rows]
     return out
 
@@ -44,8 +45,10 @@ def feedback_examples(conn: sqlite3.Connection, rule_id: str,
 def render_examples(examples: dict) -> str:
     """Format feedback examples as a few-shot block for a prompt."""
     lines: list[str] = []
-    for key, label in (("accepted", "Confirmed correct"),
-                       ("rejected", "Rejected by a human — do not flag like this")):
+    for key, label in (
+        ("accepted", "Confirmed correct"),
+        ("rejected", "Rejected by a human — do not flag like this"),
+    ):
         for ex in examples.get(key, []):
             lines.append(f"[{label}] {ex.get('rule_id', '')}: {ex.get('message', '')}")
             if ex.get("snippet"):

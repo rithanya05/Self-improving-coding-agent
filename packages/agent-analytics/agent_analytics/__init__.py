@@ -9,6 +9,7 @@ runs every step for a finished scan and returns one dict with the
 health score, the summary counts, the text report, and — when ground
 truth is passed — the precision/recall/F1 eval.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -31,8 +32,9 @@ __all__ = [
 ]
 
 
-def analyze(findings: list["Finding"], expected=None,
-            total_lines: int = 0, repo: str = "") -> dict:
+def analyze(
+    findings: list["Finding"], expected=None, total_lines: int = 0, repo: str = ""
+) -> dict:
     """Run every analytics step for one finished scan.
 
     `expected` is a set of (rule_id, file, line) ground-truth tuples;

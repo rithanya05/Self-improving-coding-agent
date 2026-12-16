@@ -12,6 +12,7 @@ Flags come from AGENT_ENABLE_* environment variables, with defaults
 matching dev.yaml. from_dict() exists for the config loader, so the
 same flags can later come from YAML instead of env vars.
 """
+
 from __future__ import annotations
 
 import os
@@ -28,6 +29,7 @@ class FeatureFlags:
     @classmethod
     def from_env(cls, prefix: str = "AGENT_ENABLE_") -> "FeatureFlags":
         """Build flags from the environment, e.g. AGENT_ENABLE_LLM=0."""
+
         def _bool(name: str, default: bool) -> bool:
             raw = os.environ.get(prefix + name)
             if raw is None:

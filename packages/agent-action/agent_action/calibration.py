@@ -5,6 +5,7 @@ Thresholds are the agreed 0.85 / 0.60, passed in so config (or the
 nightly eval) can tune them without a code change — the defaults here
 are the values from config/dev.yaml.
 """
+
 from __future__ import annotations
 
 AUTO_FIX_THRESHOLD = 0.85
@@ -13,9 +14,11 @@ NOTIFY_THRESHOLD = 0.60
 ACTIONS = ("auto-fix", "notify", "log")
 
 
-def action_for(confidence: float,
-               auto_fix_threshold: float = AUTO_FIX_THRESHOLD,
-               notify_threshold: float = NOTIFY_THRESHOLD) -> str:
+def action_for(
+    confidence: float,
+    auto_fix_threshold: float = AUTO_FIX_THRESHOLD,
+    notify_threshold: float = NOTIFY_THRESHOLD,
+) -> str:
     """Route one confidence to its action.
 
     >= 0.85 -> "auto-fix": open a fix PR.

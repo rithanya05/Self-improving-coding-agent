@@ -64,18 +64,20 @@ class _UnusedVariableVisitor(ast.NodeVisitor):
             if global_used is not None and name in global_used:
                 continue
             line = getattr(node, "lineno", 1)
-            self.findings.append(Finding(
-                file=self.file,
-                rule_id=RULE_ID,
-                rule_name=RULE_NAME,
-                line=line,
-                col=getattr(node, "col_offset", 0),
-                severity=SEVERITY,
-                confidence=CONFIDENCE,
-                message=f"Variable '{name}' is assigned but never used",
-                snippet=_snippet(self.lines, line),
-                suggested_fix=f"Remove the assignment to '{name}'",
-            ))
+            self.findings.append(
+                Finding(
+                    file=self.file,
+                    rule_id=RULE_ID,
+                    rule_name=RULE_NAME,
+                    line=line,
+                    col=getattr(node, "col_offset", 0),
+                    severity=SEVERITY,
+                    confidence=CONFIDENCE,
+                    message=f"Variable '{name}' is assigned but never used",
+                    snippet=_snippet(self.lines, line),
+                    suggested_fix=f"Remove the assignment to '{name}'",
+                )
+            )
 
     def visit_Name(self, node: ast.Name) -> None:
         if self.scopes:
@@ -88,7 +90,9 @@ class _UnusedVariableVisitor(ast.NodeVisitor):
     def visit_Import(self, node: ast.Import) -> None:
         if self.scopes:
             for alias in node.names:
-                self.scopes[-1]["imports"].add((alias.asname or alias.name).split(".")[0])
+                self.scopes[-1]["imports"].add(
+                    (alias.asname or alias.name).split(".")[0]
+                )
         self.generic_visit(node)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:

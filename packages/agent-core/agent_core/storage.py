@@ -5,6 +5,7 @@ schema maps to PostgreSQL + pgvector. Unchanged from the reference
 build's storage, except the unused `json` import is dropped and the
 Finding import now comes from the models package.
 """
+
 from __future__ import annotations
 
 import sqlite3
@@ -53,35 +54,69 @@ def save_finding(conn: sqlite3.Connection, f: Finding, repo: str = "") -> int:
                confidence, message, snippet, suggested_fix, action, status,
                llm_provider, repo)
            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (f.rule_id, f.rule_name, f.file, f.line, f.col, f.severity, f.confidence,
-         f.message, f.snippet, f.suggested_fix, f.action, f.status, f.llm_provider, repo))
+        (
+            f.rule_id,
+            f.rule_name,
+            f.file,
+            f.line,
+            f.col,
+            f.severity,
+            f.confidence,
+            f.message,
+            f.snippet,
+            f.suggested_fix,
+            f.action,
+            f.status,
+            f.llm_provider,
+            repo,
+        ),
+    )
     conn.commit()
     return cur.lastrowid
 
 
 def list_findings(conn: sqlite3.Connection, limit: int = 500) -> list[dict]:
-    rows = conn.execute("SELECT * FROM findings ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    rows = conn.execute(
+        "SELECT * FROM findings ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
     return [dict(r) for r in rows]
 
 
-def record_feedback(conn: sqlite3.Connection, rule_id: str, verdict: str,
-                    finding_id: Optional[int] = None, comment: str = "") -> dict:
+def record_feedback(
+    conn: sqlite3.Connection,
+    rule_id: str,
+    verdict: str,
+    finding_id: Optional[int] = None,
+    comment: str = "",
+) -> dict:
     """Record accept/reject feedback and update per-rule precision stats."""
     assert verdict in ("accept", "reject"), "verdict must be accept or reject"
-    conn.execute("INSERT INTO feedback (finding_id, rule_id, verdict, comment) VALUES (?,?,?,?)",
-                 (finding_id, rule_id, verdict, comment))
+    conn.execute(
+        "INSERT INTO feedback (finding_id, rule_id, verdict, comment) VALUES (?,?,?,?)",
+        (finding_id, rule_id, verdict, comment),
+    )
     conn.execute("INSERT OR IGNORE INTO rule_stats (rule_id) VALUES (?)", (rule_id,))
     col = "accepted" if verdict == "accept" else "rejected"
-    conn.execute(f"UPDATE rule_stats SET {col} = {col} + 1, total = total + 1 WHERE rule_id = ?",
-                 (rule_id,))
+    conn.execute(
+        f"UPDATE rule_stats SET {col} = {col} + 1, total = total + 1 WHERE rule_id = ?",
+        (rule_id,),
+    )
     conn.commit()
     return get_rule_stats(conn, rule_id)
 
 
 def get_rule_stats(conn: sqlite3.Connection, rule_id: str) -> dict:
-    row = conn.execute("SELECT * FROM rule_stats WHERE rule_id = ?", (rule_id,)).fetchone()
+    row = conn.execute(
+        "SELECT * FROM rule_stats WHERE rule_id = ?", (rule_id,)
+    ).fetchone()
     if row is None:
-        return {"rule_id": rule_id, "accepted": 0, "rejected": 0, "total": 0, "precision": None}
+        return {
+            "rule_id": rule_id,
+            "accepted": 0,
+            "rejected": 0,
+            "total": 0,
+            "precision": None,
+        }
     d = dict(row)
     d["precision"] = round(d["accepted"] / d["total"], 3) if d["total"] else None
     return d
@@ -101,7 +136,16 @@ def save_eval_run(conn: sqlite3.Connection, repo: str, metrics: dict) -> int:
     cur = conn.execute(
         "INSERT INTO eval_runs (repo, precision, recall, f1, tp, fp, fn, total_findings)"
         " VALUES (?,?,?,?,?,?,?,?)",
-        (repo, metrics["precision"], metrics["recall"], metrics["f1"],
-         metrics["tp"], metrics["fp"], metrics["fn"], metrics["total_findings"]))
+        (
+            repo,
+            metrics["precision"],
+            metrics["recall"],
+            metrics["f1"],
+            metrics["tp"],
+            metrics["fp"],
+            metrics["fn"],
+            metrics["total_findings"],
+        ),
+    )
     conn.commit()
     return cur.lastrowid

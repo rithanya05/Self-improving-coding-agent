@@ -12,6 +12,7 @@ Ruff is NOT in the reference build and is NOT required: if the `ruff`
 binary is missing, `run_ruff()` returns no findings and the AST rules
 remain the guaranteed tier. Install it with `pip install ruff`.
 """
+
 from __future__ import annotations
 
 import json
@@ -84,15 +85,17 @@ def run_ruff(paths: list[str], timeout: int = 60) -> list[Finding]:
         rule_id, rule_name, severity, confidence = mapping
         line = diag.get("location", {}).get("row", 0)
         filename = diag.get("filename", "")
-        findings.append(Finding(
-            file=filename,
-            rule_id=rule_id,
-            rule_name=rule_name,
-            line=line,
-            severity=severity,
-            confidence=confidence,
-            message=f"{diag.get('code', '')}: {diag.get('message', '')}",
-            snippet=_snippet(filename, line),
-            suggested_fix="",
-        ))
+        findings.append(
+            Finding(
+                file=filename,
+                rule_id=rule_id,
+                rule_name=rule_name,
+                line=line,
+                severity=severity,
+                confidence=confidence,
+                message=f"{diag.get('code', '')}: {diag.get('message', '')}",
+                snippet=_snippet(filename, line),
+                suggested_fix="",
+            )
+        )
     return findings

@@ -11,6 +11,7 @@ environment variables directly until it is wired to this module).
 - mode: "otlp" when an endpoint is set, "console" when console is
   on, "none" when neither — same priority tracing.py uses today.
 """
+
 from __future__ import annotations
 
 import os
@@ -27,8 +28,7 @@ class TelemetrySettings:
     def from_env(cls) -> "TelemetrySettings":
         """Build settings from the environment."""
         return cls(
-            service_name=os.environ.get(
-                "AGENT_SERVICE_NAME", "self-improving-agent"),
+            service_name=os.environ.get("AGENT_SERVICE_NAME", "self-improving-agent"),
             otlp_endpoint=os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"),
             console=os.environ.get("AGENT_TRACE_CONSOLE", "").strip().lower()
             in ("1", "true", "yes", "on"),

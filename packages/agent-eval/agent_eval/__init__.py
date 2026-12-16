@@ -1,7 +1,7 @@
 """agent_eval — the nightly eval harness and precision/recall gate."""
 
 from .gate import gate
-from .harness import evaluate_cases, eval_report, load_cases, run_case, run_eval
+from .harness import eval_report, evaluate_cases, load_cases, run_case, run_eval
 from .metrics import evaluate
 
 __all__ = [

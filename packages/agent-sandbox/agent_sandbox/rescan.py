@@ -5,6 +5,7 @@ must no longer fire on that file; other rules firing (including new
 ones the fix introduced, like bare-except -> broad-except) are
 reported, not hidden.
 """
+
 from __future__ import annotations
 
 import ast
@@ -21,8 +22,14 @@ def rescan_file(path: str | Path) -> list[dict]:
     try:
         tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
     except SyntaxError:
-        return [{"rule_id": "RULE000", "rule_name": "syntax-error",
-                 "file": str(path), "line": 0}]
+        return [
+            {
+                "rule_id": "RULE000",
+                "rule_name": "syntax-error",
+                "file": str(path),
+                "line": 0,
+            }
+        ]
     findings = []
     for rule in all_rules():
         findings.extend(f.to_dict() for f in rule.check(tree, str(path)))

@@ -16,6 +16,7 @@ inside one function counts as visible everywhere, so a cross-function
 leak (assigned in a(), used in b()) is missed. No false positives on
 globals, at the cost of that one miss.
 """
+
 from __future__ import annotations
 
 import ast
@@ -76,17 +77,22 @@ class _UndefinedNameVisitor(ast.NodeVisitor):
     def _report(self, node: ast.Name) -> None:
         if node.id in BUILTINS or node.id in self._visible():
             return
-        suggestion = difflib.get_close_matches(
-            node.id, sorted(self._visible()), n=1)
-        self.findings.append(Finding(
-            rule_id=RULE_ID, rule_name=RULE_NAME, file=self.filename,
-            line=node.lineno, col=node.col_offset,
-            severity=SEVERITY, confidence=CONFIDENCE,
-            message=f"Name '{node.id}' is used but never defined in this scope",
-            snippet=_snippet(self.lines, node.lineno),
-            suggested_fix=f"Replace '{node.id}' with the closest defined "
-                          f"name '{suggestion[0] if suggestion else node.id}'",
-        ))
+        suggestion = difflib.get_close_matches(node.id, sorted(self._visible()), n=1)
+        self.findings.append(
+            Finding(
+                rule_id=RULE_ID,
+                rule_name=RULE_NAME,
+                file=self.filename,
+                line=node.lineno,
+                col=node.col_offset,
+                severity=SEVERITY,
+                confidence=CONFIDENCE,
+                message=f"Name '{node.id}' is used but never defined in this scope",
+                snippet=_snippet(self.lines, node.lineno),
+                suggested_fix=f"Replace '{node.id}' with the closest defined "
+                f"name '{suggestion[0] if suggestion else node.id}'",
+            )
+        )
 
     def _arg_names(self, node) -> set[str]:
         names = {a.arg for a in node.args.args + node.args.kwonlyargs}
@@ -161,8 +167,9 @@ class _UndefinedNameVisitor(ast.NodeVisitor):
 def check(tree: ast.AST, filename: str) -> list[Finding]:
     """Run RULE001 on a parsed module. Returns findings (may be empty)."""
     try:
-        lines = Path(filename).read_text(
-            encoding="utf-8", errors="replace").splitlines()
+        lines = (
+            Path(filename).read_text(encoding="utf-8", errors="replace").splitlines()
+        )
     except OSError:
         lines = []
     visitor = _UndefinedNameVisitor(str(filename), lines, _module_defined(tree))

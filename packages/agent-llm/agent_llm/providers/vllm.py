@@ -10,6 +10,7 @@ If no model is configured, the first model the server reports from
 /v1/models is used. When the server is unreachable the review
 degrades to the rule-based fallback, labelled as such.
 """
+
 from __future__ import annotations
 
 import json
@@ -25,8 +26,9 @@ __all__ = ["VLLMProvider"]
 class VLLMProvider(LLMProvider):
     name = "vllm"
 
-    def __init__(self, url: str = "http://localhost:8000",
-                 model: str = "", api_key: str = ""):
+    def __init__(
+        self, url: str = "http://localhost:8000", model: str = "", api_key: str = ""
+    ):
         self.url = url.rstrip("/")
         self.model = model
         self.api_key = api_key
@@ -50,25 +52,34 @@ class VLLMProvider(LLMProvider):
             model = served[0] if served else ""
         if not model:
             from ..fallback import RuleBasedLLM
+
             return RuleBasedLLM().review(finding, rag_context)
         try:
-            body = json.dumps({
-                "model": model,
-                "messages": [{"role": "user",
-                              "content": build_prompt(finding, rag_context)}],
-            }).encode()
+            body = json.dumps(
+                {
+                    "model": model,
+                    "messages": [
+                        {"role": "user", "content": build_prompt(finding, rag_context)}
+                    ],
+                }
+            ).encode()
             headers = {"Content-Type": "application/json"}
             if self.api_key:
                 headers["Authorization"] = f"Bearer {self.api_key}"
             req = urllib.request.Request(
-                f"{self.url}/v1/chat/completions", data=body, headers=headers)
+                f"{self.url}/v1/chat/completions", data=body, headers=headers
+            )
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = json.loads(r.read())
             text = data["choices"][0]["message"]["content"]
             return LLMResult(
-                provider=f"vllm/{model}", confirmed=True,
-                confidence_adjust=0.0, fix=parse_fix(text, finding),
-                explanation="Reviewed by self-hosted vLLM model.")
+                provider=f"vllm/{model}",
+                confirmed=True,
+                confidence_adjust=0.0,
+                fix=parse_fix(text, finding),
+                explanation="Reviewed by self-hosted vLLM model.",
+            )
         except Exception:
             from ..fallback import RuleBasedLLM
+
             return RuleBasedLLM().review(finding, rag_context)

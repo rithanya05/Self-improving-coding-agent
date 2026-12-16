@@ -8,6 +8,7 @@ The collection logic lives here for now; if an agent-ingestion package
 is built later, `collect_py_files` and `repo_summary` move there and
 this node becomes a thin wrapper.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -17,8 +18,16 @@ from ..state import GraphState
 __all__ = ["ingest", "collect_py_files", "repo_summary", "SKIP_DIRS"]
 
 SKIP_DIRS = {
-    ".git", ".venv", "venv", "__pycache__", ".agent_chroma",
-    "node_modules", ".tox", "dist", "build", ".eggs",
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".agent_chroma",
+    "node_modules",
+    ".tox",
+    "dist",
+    "build",
+    ".eggs",
 }
 
 
@@ -26,7 +35,8 @@ def collect_py_files(repo_path: str | Path) -> list[Path]:
     """All .py files under repo_path, skipping venv/.git/etc."""
     root = Path(repo_path)
     return [
-        p for p in sorted(root.rglob("*.py"))
+        p
+        for p in sorted(root.rglob("*.py"))
         if not any(part in SKIP_DIRS for part in p.parts)
     ]
 
@@ -37,7 +47,9 @@ def repo_summary(repo_path: str | Path) -> dict:
     total_lines = 0
     for f in files:
         try:
-            total_lines += len(f.read_text(encoding="utf-8", errors="replace").splitlines())
+            total_lines += len(
+                f.read_text(encoding="utf-8", errors="replace").splitlines()
+            )
         except OSError:
             pass
     return {

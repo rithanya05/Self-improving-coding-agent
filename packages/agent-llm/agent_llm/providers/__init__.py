@@ -14,6 +14,7 @@ result.
 The shared types live here, above the provider imports, so provider
 modules can import them from the package without a cycle.
 """
+
 from __future__ import annotations
 
 import json
@@ -53,18 +54,20 @@ class LLMProvider:
 
 
 def build_prompt(finding: Finding, rag_context: list[dict]) -> str:
-    return (f"Fix this Python bug. Rule {finding.rule_id}: {finding.message}\n"
-            f"File {finding.file}:{finding.line}\nCode: {finding.snippet}\n"
-            f"Suggested fix: {finding.suggested_fix}\n"
-            f"Context: {rag_context[:1]}\nReply with JSON "
-            '{"confirmed": true, "fix": "<one-line fix>"}')
+    return (
+        f"Fix this Python bug. Rule {finding.rule_id}: {finding.message}\n"
+        f"File {finding.file}:{finding.line}\nCode: {finding.snippet}\n"
+        f"Suggested fix: {finding.suggested_fix}\n"
+        f"Context: {rag_context[:1]}\nReply with JSON "
+        '{"confirmed": true, "fix": "<one-line fix>"}'
+    )
 
 
 def parse_fix(text: str, finding: Finding) -> str:
     """Extract the fix from a model reply: JSON if present, else the
     first line, else the rule's own suggested fix."""
     try:
-        parsed = json.loads(text[text.index("{"):text.rindex("}") + 1])
+        parsed = json.loads(text[text.index("{") : text.rindex("}") + 1])
         return parsed.get("fix") or finding.suggested_fix
     except Exception:
         return text.strip().splitlines()[0] if text.strip() else finding.suggested_fix

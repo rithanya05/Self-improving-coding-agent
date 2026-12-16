@@ -5,6 +5,7 @@ logging.config.dictConfig. If PyYAML is missing, the file is absent,
 or the YAML is broken, it falls back to a basic console setup so the
 agent never fails to start just because logging config is unavailable.
 """
+
 from __future__ import annotations
 
 import logging
@@ -33,8 +34,11 @@ def _fallback_config() -> dict:
             "standard": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"},
         },
         "handlers": {
-            "console": {"class": "logging.StreamHandler",
-                        "formatter": "standard", "stream": "ext://sys.stdout"},
+            "console": {
+                "class": "logging.StreamHandler",
+                "formatter": "standard",
+                "stream": "ext://sys.stdout",
+            },
         },
         "root": {"level": "INFO", "handlers": ["console"]},
     }
@@ -43,8 +47,9 @@ def _fallback_config() -> dict:
 def setup_logging(config_path: str | Path | None = None) -> Path | None:
     """Apply logging config from YAML, or the fallback. Returns the
     path of the config file used, or None when falling back."""
-    path = Path(config_path or os.environ.get("AGENT_LOGGING_CONFIG")
-                or DEFAULT_CONFIG_PATH)
+    path = Path(
+        config_path or os.environ.get("AGENT_LOGGING_CONFIG") or DEFAULT_CONFIG_PATH
+    )
     if yaml is not None and path.is_file():
         try:
             with path.open() as f:
@@ -52,8 +57,11 @@ def setup_logging(config_path: str | Path | None = None) -> Path | None:
             logging.config.dictConfig(config)
             return path
         except Exception as e:
-            print(f"warning: cannot load logging config {path}: {e}; "
-                  f"using basic console logging", file=sys.stderr)
+            print(
+                f"warning: cannot load logging config {path}: {e}; "
+                f"using basic console logging",
+                file=sys.stderr,
+            )
     logging.config.dictConfig(_fallback_config())
     return None
 

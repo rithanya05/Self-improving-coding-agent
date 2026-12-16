@@ -10,8 +10,10 @@ __all__ = ["ChromaIndex", "PgVectorIndex"]
 def __getattr__(name: str):
     if name == "ChromaIndex":
         from .chroma import ChromaIndex
+
         return ChromaIndex
     if name == "PgVectorIndex":
         from .pgvector import PgVectorIndex
+
         return PgVectorIndex
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

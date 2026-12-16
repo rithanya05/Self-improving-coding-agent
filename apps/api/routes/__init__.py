@@ -2,7 +2,12 @@
 
 from apps.api.routes import analytics, feedback, findings, scans, webhooks
 
-ROUTERS = [scans.router, findings.router, feedback.router,
-           analytics.router, webhooks.router]
+ROUTERS = [
+    scans.router,
+    findings.router,
+    feedback.router,
+    analytics.router,
+    webhooks.router,
+]
 
 __all__ = ["ROUTERS"]

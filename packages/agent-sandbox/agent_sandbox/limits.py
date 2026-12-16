@@ -5,6 +5,7 @@ sandbox run is bounded: no network, capped memory/CPU, hard timeout,
 read-only root filesystem. Defaults are demo-safe; production
 tightens them via AGENT_SANDBOX_* environment variables.
 """
+
 from __future__ import annotations
 
 import os
@@ -18,8 +19,8 @@ class SandboxLimits:
     timeout_seconds: int = 30
     memory_mb: int = 512
     cpus: float = 1.0
-    network: bool = False       # fixes never need the network
-    read_only: bool = True      # root fs read-only; /work is the mount
+    network: bool = False  # fixes never need the network
+    read_only: bool = True  # root fs read-only; /work is the mount
     image: str = "python:3.12-slim"
 
     @classmethod

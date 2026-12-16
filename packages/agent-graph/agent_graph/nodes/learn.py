@@ -14,6 +14,7 @@ is no feedback history and precision-over-rounds cannot be measured.
 Database path: state["db_path"], else AGENT_DB_PATH, else a
 sqlite:/// DATABASE_URL, else "agent.db" in the current directory.
 """
+
 from __future__ import annotations
 
 import os
@@ -33,7 +34,7 @@ def _db_path(state: GraphState) -> str:
         return os.environ["AGENT_DB_PATH"]
     url = os.getenv("DATABASE_URL", "")
     if url.startswith("sqlite:///"):
-        return url[len("sqlite:///"):]
+        return url[len("sqlite:///") :]
     return "agent.db"
 
 
@@ -49,6 +50,8 @@ def learn(state: GraphState) -> GraphState:
         conn.close()
 
     ingest_health = state.get("health", {})
-    health = {**ingest_health,
-              **health_score(findings, ingest_health.get("total_lines", 0))}
+    health = {
+        **ingest_health,
+        **health_score(findings, ingest_health.get("total_lines", 0)),
+    }
     return {"health": health}

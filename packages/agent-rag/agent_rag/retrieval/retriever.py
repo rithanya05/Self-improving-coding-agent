@@ -10,6 +10,7 @@ Every backend returns the same shape: chunk dicts (file, start_line,
 end_line, text, kind) plus a score, top-k for the query. The graph's
 retrieve node asks for k=2 per finding.
 """
+
 from __future__ import annotations
 
 import math
@@ -58,8 +59,11 @@ class TfidfIndex:
         return out
 
 
-def build_index(repo_path: str | Path, backend: str | None = None,
-                persist_dir: str | Path = ".agent_chroma"):
+def build_index(
+    repo_path: str | Path,
+    backend: str | None = None,
+    persist_dir: str | Path = ".agent_chroma",
+):
     """Build the RAG index over a repo. Returns (index, backend_used)."""
     backend = backend or os.environ.get("AGENT_RAG", "auto")
     chunks = chunk_repo(repo_path)
@@ -67,13 +71,16 @@ def build_index(repo_path: str | Path, backend: str | None = None,
         return TfidfIndex(chunks), "tfidf"
     if backend == "chroma":
         from ..vectorstores.chroma import ChromaIndex
+
         return ChromaIndex(chunks, persist_dir), "chroma"
     if backend == "pgvector":
         from ..vectorstores.pgvector import PgVectorIndex
+
         return PgVectorIndex(chunks), "pgvector"
     # auto: try Chroma, fall back to TF-IDF (and say so)
     try:
         from ..vectorstores.chroma import ChromaIndex
+
         return ChromaIndex(chunks, persist_dir), "chroma"
     except Exception as e:
         print(f"[RAG] ChromaDB unavailable ({e}); using local TF-IDF fallback.")

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+from agent_core.storage import connect, list_findings
 from fastapi import APIRouter
 
 from apps.api import deps
-from agent_core.storage import connect, list_findings
 
 router = APIRouter(tags=["findings"])
 

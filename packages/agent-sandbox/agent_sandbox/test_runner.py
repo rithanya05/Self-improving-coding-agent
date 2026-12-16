@@ -6,6 +6,7 @@ untrusted code, so the local path exists only behind an explicit
 allow_local=True (your own repo, your own machine, demo use) and is
 labelled 'local' in every result.
 """
+
 from __future__ import annotations
 
 import re
@@ -22,7 +23,7 @@ __all__ = ["TestResult", "run_tests"]
 
 @dataclass
 class TestResult:
-    backend: str            # "docker" | "local" | "unavailable"
+    backend: str  # "docker" | "local" | "unavailable"
     ran: bool
     passed: int = 0
     failed: int = 0
@@ -47,36 +48,52 @@ def _parse_counts(output: str) -> tuple[int, int]:
     return passed, failed
 
 
-def run_tests(workdir: str | Path, limits: SandboxLimits | None = None,
-              allow_local: bool = False) -> TestResult:
+def run_tests(
+    workdir: str | Path, limits: SandboxLimits | None = None, allow_local: bool = False
+) -> TestResult:
     """Run pytest in workdir, sandboxed unless allow_local is set."""
     limits = limits or SandboxLimits.from_env()
     runner = DockerRunner(limits)
     if runner.available():
         result = runner.run(
-            ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"],
-            workdir)
+            ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"], workdir
+        )
         output = result.stdout + result.stderr
         passed, failed = _parse_counts(output)
-        return TestResult(backend="docker", ran=result.exit_code is not None,
-                          passed=passed, failed=failed, output=output)
+        return TestResult(
+            backend="docker",
+            ran=result.exit_code is not None,
+            passed=passed,
+            failed=failed,
+            output=output,
+        )
     if not allow_local:
         return TestResult(
-            backend="unavailable", ran=False,
+            backend="unavailable",
+            ran=False,
             output="Docker unavailable; tests not run on host "
-                   "(pass allow_local=True for your own repo)")
+            "(pass allow_local=True for your own repo)",
+        )
     try:
         r = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
-            cwd=str(workdir), capture_output=True, text=True,
-            timeout=limits.timeout_seconds)
+            cwd=str(workdir),
+            capture_output=True,
+            text=True,
+            timeout=limits.timeout_seconds,
+        )
         output = r.stdout + r.stderr
         passed, failed = _parse_counts(output)
-        return TestResult(backend="local", ran=True, passed=passed,
-                          failed=failed, output=output)
+        return TestResult(
+            backend="local", ran=True, passed=passed, failed=failed, output=output
+        )
     except subprocess.TimeoutExpired:
-        return TestResult(backend="local", ran=False,
-                          output=f"timed out after {limits.timeout_seconds}s")
+        return TestResult(
+            backend="local",
+            ran=False,
+            output=f"timed out after {limits.timeout_seconds}s",
+        )
     except Exception as e:
-        return TestResult(backend="unavailable", ran=False,
-                          output=f"test run failed: {e}")
+        return TestResult(
+            backend="unavailable", ran=False, output=f"test run failed: {e}"
+        )

@@ -69,18 +69,20 @@ class _UnusedImportVisitor(ast.NodeVisitor):
             if global_used is not None and name in global_used:
                 continue
             line = getattr(node, "lineno", 1)
-            self.findings.append(Finding(
-                file=self.file,
-                rule_id=RULE_ID,
-                rule_name=RULE_NAME,
-                line=line,
-                col=getattr(node, "col_offset", 0),
-                severity=SEVERITY,
-                confidence=CONFIDENCE,
-                message=f"Imported name '{name}' is never used",
-                snippet=_snippet(self.lines, line),
-                suggested_fix=f"Remove the import of '{name}'",
-            ))
+            self.findings.append(
+                Finding(
+                    file=self.file,
+                    rule_id=RULE_ID,
+                    rule_name=RULE_NAME,
+                    line=line,
+                    col=getattr(node, "col_offset", 0),
+                    severity=SEVERITY,
+                    confidence=CONFIDENCE,
+                    message=f"Imported name '{name}' is never used",
+                    snippet=_snippet(self.lines, line),
+                    suggested_fix=f"Remove the import of '{name}'",
+                )
+            )
 
     def visit_Name(self, node: ast.Name) -> None:
         if isinstance(node.ctx, ast.Load):

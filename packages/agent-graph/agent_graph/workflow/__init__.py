@@ -13,6 +13,7 @@ are only applied when apply_fixes=True, and even then only on a copy
 of the repo (see nodes/fix.py); the default scan is read-only apart
 from logs, the audit trail, and the findings database.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -53,7 +54,6 @@ def run_scan(repo_path: str, apply_fixes: bool = False, **overrides) -> dict:
     workdir and db_path are the ones the nodes read.
     """
     app = build_graph()
-    initial = {"repo_path": str(repo_path), "apply_fixes": apply_fixes,
-               **overrides}
+    initial = {"repo_path": str(repo_path), "apply_fixes": apply_fixes, **overrides}
     config = {"configurable": {"thread_id": Path(repo_path).name}}
     return dict(app.invoke(initial, config))

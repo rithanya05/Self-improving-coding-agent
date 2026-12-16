@@ -9,11 +9,18 @@ exists but does not define its function yet — is skipped, so the
 package imports while nodes are still being written one by one. A
 broken import *inside* an existing node module still raises.
 """
+
 import importlib
 
 _NODE_MODULES = (
-    "ingest", "detect", "retrieve", "triage",
-    "fix", "verify", "act", "learn",
+    "ingest",
+    "detect",
+    "retrieve",
+    "triage",
+    "fix",
+    "verify",
+    "act",
+    "learn",
 )
 
 

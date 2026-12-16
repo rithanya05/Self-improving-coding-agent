@@ -9,6 +9,7 @@ imports while rules are still being written one by one. A broken
 import *inside* an existing rule module still raises — only a
 missing file is skipped.
 """
+
 import importlib
 
 _RULE_MODULES = {
@@ -32,7 +33,8 @@ def _load():
     for rule_id, module_name in _RULE_MODULES.items():
         try:
             rules[rule_id] = importlib.import_module(
-                f"agent_detection.rules.{module_name}")
+                f"agent_detection.rules.{module_name}"
+            )
         except ModuleNotFoundError as e:
             if e.name != f"agent_detection.rules.{module_name}":
                 raise

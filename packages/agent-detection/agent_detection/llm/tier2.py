@@ -17,6 +17,7 @@ package. The versioned detect prompt at `ml/prompts/detect/v1.md` is the
 eval-gated prompt for this step; it is not loaded here yet — the inline
 prompt below is the reference behaviour until the graph wires it in.
 """
+
 from __future__ import annotations
 
 import json
@@ -77,6 +78,7 @@ class LLMProvider:
 class RuleBasedLLM(LLMProvider):
     """Deterministic fallback: fix comes from the rule's own suggested fix
     plus the retrieved RAG chunks (real code context). Labelled 'rulebased'."""
+
     name = "rulebased"
 
     def review(self, finding: Finding, rag_context: list[dict]) -> LLMResult:
@@ -86,9 +88,11 @@ class RuleBasedLLM(LLMProvider):
             ctx = f" Similar code in {top.get('file')}:{top.get('start_line')}."
         return LLMResult(
             provider="rulebased (fallback — no Ollama/OpenAI reachable)",
-            confirmed=True, confidence_adjust=0.0,
+            confirmed=True,
+            confidence_adjust=0.0,
             fix=finding.suggested_fix,
-            explanation=f"Rule {finding.rule_id} ({finding.rule_name}): {finding.message}.{ctx}")
+            explanation=f"Rule {finding.rule_id} ({finding.rule_name}): {finding.message}.{ctx}",
+        )
 
 
 class OllamaProvider(LLMProvider):
@@ -108,27 +112,41 @@ class OllamaProvider(LLMProvider):
     def review(self, finding: Finding, rag_context: list[dict]) -> LLMResult:
         if not self._available():
             return RuleBasedLLM().review(finding, rag_context)
-        prompt = (f"Fix this Python bug. Rule {finding.rule_id}: {finding.message}\n"
-                  f"File {finding.file}:{finding.line}\nCode: {finding.snippet}\n"
-                  f"Suggested fix: {finding.suggested_fix}\n"
-                  f"Context: {rag_context[:1]}\nReply with JSON "
-                  '{"confirmed": true, "fix": "<one-line fix>"}')
+        prompt = (
+            f"Fix this Python bug. Rule {finding.rule_id}: {finding.message}\n"
+            f"File {finding.file}:{finding.line}\nCode: {finding.snippet}\n"
+            f"Suggested fix: {finding.suggested_fix}\n"
+            f"Context: {rag_context[:1]}\nReply with JSON "
+            '{"confirmed": true, "fix": "<one-line fix>"}'
+        )
         try:
-            body = json.dumps({"model": self.settings.ollama_model,
-                               "prompt": prompt, "stream": False}).encode()
-            req = urllib.request.Request(f"{self.settings.ollama_url}/api/generate",
-                                         data=body, headers={"Content-Type": "application/json"})
+            body = json.dumps(
+                {"model": self.settings.ollama_model, "prompt": prompt, "stream": False}
+            ).encode()
+            req = urllib.request.Request(
+                f"{self.settings.ollama_url}/api/generate",
+                data=body,
+                headers={"Content-Type": "application/json"},
+            )
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = json.loads(r.read())
             text = data.get("response", "")
             try:
-                parsed = json.loads(text[text.index("{"):text.rindex("}") + 1])
+                parsed = json.loads(text[text.index("{") : text.rindex("}") + 1])
                 fix = parsed.get("fix") or finding.suggested_fix
             except Exception:
-                fix = text.strip().splitlines()[0] if text.strip() else finding.suggested_fix
-            return LLMResult(provider=f"ollama/{self.settings.ollama_model}",
-                             confirmed=True, confidence_adjust=0.0,
-                             fix=fix, explanation="Reviewed by local Ollama model.")
+                fix = (
+                    text.strip().splitlines()[0]
+                    if text.strip()
+                    else finding.suggested_fix
+                )
+            return LLMResult(
+                provider=f"ollama/{self.settings.ollama_model}",
+                confirmed=True,
+                confidence_adjust=0.0,
+                fix=fix,
+                explanation="Reviewed by local Ollama model.",
+            )
         except Exception:
             return RuleBasedLLM().review(finding, rag_context)
 
@@ -143,23 +161,37 @@ class OpenAIProvider(LLMProvider):
         if not self.settings.openai_api_key:
             return RuleBasedLLM().review(finding, rag_context)
         try:
-            body = json.dumps({
-                "model": self.settings.openai_model,
-                "messages": [{"role": "user", "content":
-                              f"Fix this Python bug. Rule {finding.rule_id}: {finding.message} "
-                              f"in {finding.file}:{finding.line}: {finding.snippet}. "
-                              f"Suggested fix: {finding.suggested_fix}. Reply with the fix only."}],
-            }).encode()
-            req = urllib.request.Request("https://api.openai.com/v1/chat/completions",
-                                         data=body,
-                                         headers={"Content-Type": "application/json",
-                                                  "Authorization": f"Bearer {self.settings.openai_api_key}"})
+            body = json.dumps(
+                {
+                    "model": self.settings.openai_model,
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": f"Fix this Python bug. Rule {finding.rule_id}: {finding.message} "
+                            f"in {finding.file}:{finding.line}: {finding.snippet}. "
+                            f"Suggested fix: {finding.suggested_fix}. Reply with the fix only.",
+                        }
+                    ],
+                }
+            ).encode()
+            req = urllib.request.Request(
+                "https://api.openai.com/v1/chat/completions",
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self.settings.openai_api_key}",
+                },
+            )
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = json.loads(r.read())
             fix = data["choices"][0]["message"]["content"].strip()
-            return LLMResult(provider=f"openai/{self.settings.openai_model}",
-                             confirmed=True, confidence_adjust=0.0,
-                             fix=fix, explanation="Reviewed by OpenAI.")
+            return LLMResult(
+                provider=f"openai/{self.settings.openai_model}",
+                confirmed=True,
+                confidence_adjust=0.0,
+                fix=fix,
+                explanation="Reviewed by OpenAI.",
+            )
         except Exception:
             return RuleBasedLLM().review(finding, rag_context)
 
@@ -179,8 +211,11 @@ def provider_status(settings: LLMSettings | None = None) -> dict:
     """Honest status for README/demo: is a real LLM reachable?"""
     settings = settings or LLMSettings.from_env()
     ollama = OllamaProvider(settings)
-    return {"requested": settings.provider,
-            "ollama_reachable": ollama._available(),
-            "openai_key_set": bool(settings.openai_api_key),
-            "effective": "ollama" if ollama._available() and settings.provider == "ollama"
-                         else "rulebased-fallback"}
+    return {
+        "requested": settings.provider,
+        "ollama_reachable": ollama._available(),
+        "openai_key_set": bool(settings.openai_api_key),
+        "effective": "ollama"
+        if ollama._available() and settings.provider == "ollama"
+        else "rulebased-fallback",
+    }

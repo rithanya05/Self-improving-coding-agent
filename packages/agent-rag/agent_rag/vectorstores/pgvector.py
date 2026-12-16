@@ -14,6 +14,7 @@ pgvector's 2000-dimension limit for HNSW/IVFFlat indexes, so
 queries here are exact scans — fine at repo scale, and the reason
 a smaller embedding model would be the production upgrade.
 """
+
 from __future__ import annotations
 
 import os
@@ -38,19 +39,19 @@ CREATE TABLE IF NOT EXISTS code_chunks (
 class PgVectorIndex:
     backend = "pgvector"
 
-    def __init__(self, chunks: list[CodeChunk],
-                 database_url: str | None = None):
+    def __init__(self, chunks: list[CodeChunk], database_url: str | None = None):
         try:
             import psycopg
         except ImportError as e:
             raise RuntimeError(
-                "pgvector backend needs psycopg: "
-                'pip install "psycopg[binary]"') from e
+                'pgvector backend needs psycopg: pip install "psycopg[binary]"'
+            ) from e
         url = database_url or os.environ.get("DATABASE_URL", "")
         if not url:
             raise RuntimeError(
                 "pgvector backend needs DATABASE_URL "
-                "(postgresql://user:pass@host:5432/db)")
+                "(postgresql://user:pass@host:5432/db)"
+            )
         self._embed = HashEmbeddingFunction(idf=idf_weights(chunks))
         self.chunks = chunks
         self.conn = psycopg.connect(url)
@@ -61,8 +62,16 @@ class PgVectorIndex:
             for i, (c, vec) in enumerate(zip(chunks, vectors)):
                 cur.execute(
                     "INSERT INTO code_chunks VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                    (i, c.file, c.start_line, c.end_line, c.kind, c.text,
-                     "[" + ",".join(str(x) for x in vec) + "]"))
+                    (
+                        i,
+                        c.file,
+                        c.start_line,
+                        c.end_line,
+                        c.kind,
+                        c.text,
+                        "[" + ",".join(str(x) for x in vec) + "]",
+                    ),
+                )
         self.conn.commit()
 
     def retrieve(self, query: str, k: int = 2) -> list[dict]:
@@ -77,8 +86,17 @@ class PgVectorIndex:
                    FROM code_chunks
                    ORDER BY embedding <=> %s::vector
                    LIMIT %s""",
-                (literal, literal, k))
+                (literal, literal, k),
+            )
             rows = cur.fetchall()
-        return [{"file": r[0], "start_line": r[1], "end_line": r[2],
-                 "kind": r[3], "text": r[4], "score": round(float(r[5]), 3)}
-                for r in rows]
+        return [
+            {
+                "file": r[0],
+                "start_line": r[1],
+                "end_line": r[2],
+                "kind": r[3],
+                "text": r[4],
+                "score": round(float(r[5]), 3),
+            }
+            for r in rows
+        ]

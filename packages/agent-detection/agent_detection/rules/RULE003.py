@@ -43,16 +43,18 @@ def check(tree: ast.AST, filename: str) -> list[Finding]:
             continue
         if node.type is not None:
             continue
-        findings.append(Finding(
-            file=filename,
-            rule_id=RULE_ID,
-            rule_name=RULE_NAME,
-            line=node.lineno,
-            col=node.col_offset,
-            severity=SEVERITY,
-            confidence=CONFIDENCE,
-            message="Bare 'except:' catches everything, including KeyboardInterrupt",
-            snippet=_snippet(lines, node.lineno),
-            suggested_fix="Change 'except:' to 'except Exception:'",
-        ))
+        findings.append(
+            Finding(
+                file=filename,
+                rule_id=RULE_ID,
+                rule_name=RULE_NAME,
+                line=node.lineno,
+                col=node.col_offset,
+                severity=SEVERITY,
+                confidence=CONFIDENCE,
+                message="Bare 'except:' catches everything, including KeyboardInterrupt",
+                snippet=_snippet(lines, node.lineno),
+                suggested_fix="Change 'except:' to 'except Exception:'",
+            )
+        )
     return findings

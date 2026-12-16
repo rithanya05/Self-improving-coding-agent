@@ -18,6 +18,7 @@ LangGraph checkpointing); later nodes rebuild Finding objects with
 state.to_findings(). Action assignment is triage's job, not this
 node's.
 """
+
 from __future__ import annotations
 
 import ast
@@ -47,11 +48,19 @@ def detect_file(path: str | Path) -> list[Finding]:
         lines = source.splitlines()
         lineno = e.lineno or 1
         snippet = lines[lineno - 1].strip() if 1 <= lineno <= len(lines) else ""
-        return [Finding(
-            rule_id="RULE000", rule_name="syntax-error", file=str(path),
-            line=lineno, severity="critical", confidence=0.99,
-            message=f"SyntaxError: {e.msg}", snippet=snippet,
-            suggested_fix="Fix the syntax error reported by Python")]
+        return [
+            Finding(
+                rule_id="RULE000",
+                rule_name="syntax-error",
+                file=str(path),
+                line=lineno,
+                severity="critical",
+                confidence=0.99,
+                message=f"SyntaxError: {e.msg}",
+                snippet=snippet,
+                suggested_fix="Fix the syntax error reported by Python",
+            )
+        ]
     findings: list[Finding] = []
     for rule in all_rules():
         findings.extend(rule.check(tree, str(path)))
@@ -60,8 +69,7 @@ def detect_file(path: str | Path) -> list[Finding]:
 
 def detect(state: GraphState) -> GraphState:
     """LangGraph node: populate findings in the state."""
-    files = state.get("files") or [
-        str(p) for p in collect_py_files(state["repo_path"])]
+    files = state.get("files") or [str(p) for p in collect_py_files(state["repo_path"])]
     findings: list[Finding] = []
     for path in files:
         findings.extend(detect_file(path))

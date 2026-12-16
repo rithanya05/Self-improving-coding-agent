@@ -7,6 +7,7 @@ module turns them into numbers. Two scoring shapes:
   * evaluate — a repo scan against a ground-truth bug list, matched by
     (file basename, rule_id) as in the reference build.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -40,16 +41,24 @@ def score_cases(case_results: list[dict]) -> dict:
         tp += case_tp
         fp += case_fp
         fn += case_fn
-        per_case.append({
-            "id": case.get("id", ""),
-            "tp": case_tp, "fp": case_fp, "fn": case_fn,
-            "missed": sorted(expected - found),
-            "extra": sorted(found - expected),
-        })
+        per_case.append(
+            {
+                "id": case.get("id", ""),
+                "tp": case_tp,
+                "fp": case_fp,
+                "fn": case_fn,
+                "missed": sorted(expected - found),
+                "extra": sorted(found - expected),
+            }
+        )
     precision, recall, f1 = _prf(tp, fp, fn)
     return {
-        "precision": precision, "recall": recall, "f1": f1,
-        "tp": tp, "fp": fp, "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
         "cases": len(case_results),
         "per_case": per_case,
     }
@@ -68,8 +77,12 @@ def evaluate(findings: list[Finding], ground_truth: list[dict]) -> dict:
     fn = len(truth_keys - found_keys)
     precision, recall, f1 = _prf(tp, fp, fn)
     return {
-        "precision": precision, "recall": recall, "f1": f1,
-        "tp": tp, "fp": fp, "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
         "total_findings": len(found_keys),
         "total_ground_truth": len(truth_keys),
         "missed": [list(m) for m in sorted(truth_keys - found_keys)],

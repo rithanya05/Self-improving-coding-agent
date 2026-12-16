@@ -3,6 +3,7 @@
 Public API: Finding (one bug found in one file) and CodeChunk (a
 slice of source handed to the LLM and RAG).
 """
+
 from __future__ import annotations
 
 from .chunks import CodeChunk

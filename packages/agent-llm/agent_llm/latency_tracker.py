@@ -9,6 +9,7 @@ Percentiles use the nearest-rank method: p95 is the value 95% of
 calls came in under, which is the number that matters for scan
 timeouts (a mean hides the slow tail).
 """
+
 from __future__ import annotations
 
 import threading
@@ -45,8 +46,14 @@ class LatencyTracker:
         with self._lock:
             samples = sorted(self._samples.get(provider, []))
         if not samples:
-            return {"provider": provider, "count": 0, "mean": 0.0,
-                    "p50": 0.0, "p95": 0.0, "max": 0.0}
+            return {
+                "provider": provider,
+                "count": 0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+            }
         return {
             "provider": provider,
             "count": len(samples),
@@ -60,8 +67,9 @@ class LatencyTracker:
         """Stats for every provider seen, slowest p95 first."""
         with self._lock:
             providers = list(self._samples)
-        return sorted((self.stats(p) for p in providers),
-                      key=lambda s: s["p95"], reverse=True)
+        return sorted(
+            (self.stats(p) for p in providers), key=lambda s: s["p95"], reverse=True
+        )
 
     @staticmethod
     def _percentile(sorted_samples: list[float], pct: float) -> float:

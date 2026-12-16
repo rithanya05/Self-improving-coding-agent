@@ -14,6 +14,7 @@ Prices are USD per 1M tokens (input, output) and they change —
 treat PRICING as editable config and check your provider's current
 rates before trusting a total for billing.
 """
+
 from __future__ import annotations
 
 import threading
@@ -40,16 +41,24 @@ class CostTracker:
         self._rows: dict[tuple[str, str], dict] = {}
         self._lock = threading.Lock()
 
-    def record(self, provider: str, model: str,
-               input_tokens: int, output_tokens: int) -> float:
+    def record(
+        self, provider: str, model: str, input_tokens: int, output_tokens: int
+    ) -> float:
         """Record one call; returns its cost in USD."""
         in_price, out_price = PRICING.get(model, (0.0, 0.0))
         cost = (input_tokens * in_price + output_tokens * out_price) / 1_000_000
         with self._lock:
             row = self._rows.setdefault(
                 (provider, model),
-                {"provider": provider, "model": model, "calls": 0,
-                 "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0})
+                {
+                    "provider": provider,
+                    "model": model,
+                    "calls": 0,
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "cost_usd": 0.0,
+                },
+            )
             row["calls"] += 1
             row["input_tokens"] += input_tokens
             row["output_tokens"] += output_tokens
@@ -59,14 +68,18 @@ class CostTracker:
     def total(self, provider: str | None = None) -> float:
         """Total USD spent, optionally for one provider."""
         with self._lock:
-            return sum(r["cost_usd"] for r in self._rows.values()
-                       if provider is None or r["provider"] == provider)
+            return sum(
+                r["cost_usd"]
+                for r in self._rows.values()
+                if provider is None or r["provider"] == provider
+            )
 
     def summary(self) -> list[dict]:
         """Per provider/model usage, most expensive first."""
         with self._lock:
-            rows = [dict(r, cost_usd=round(r["cost_usd"], 6))
-                    for r in self._rows.values()]
+            rows = [
+                dict(r, cost_usd=round(r["cost_usd"], 6)) for r in self._rows.values()
+            ]
         return sorted(rows, key=lambda r: r["cost_usd"], reverse=True)
 
 

@@ -12,6 +12,7 @@ node for now; the ChromaDB backend moves in with an agent-rag package
 later. Set AGENT_ENABLE_RAG=0 to skip retrieval entirely (findings
 pass through with empty context, backend reported as "disabled").
 """
+
 from __future__ import annotations
 
 import ast
@@ -38,23 +39,42 @@ def chunk_file(path: str | Path) -> list[CodeChunk]:
     try:
         tree = ast.parse(source)
     except SyntaxError:
-        return [CodeChunk(file=str(path), start_line=1,
-                          end_line=len(source.splitlines()),
-                          text=source[:2000], kind="module")]
+        return [
+            CodeChunk(
+                file=str(path),
+                start_line=1,
+                end_line=len(source.splitlines()),
+                text=source[:2000],
+                kind="module",
+            )
+        ]
     lines = source.splitlines()
     chunks: list[CodeChunk] = []
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             end = getattr(node, "end_lineno", node.lineno)
-            text = "\n".join(lines[node.lineno - 1:end])
-            chunks.append(CodeChunk(
-                file=str(path), start_line=node.lineno, end_line=end,
-                text=text,
-                kind="function" if isinstance(
-                    node, (ast.FunctionDef, ast.AsyncFunctionDef)) else "class"))
+            text = "\n".join(lines[node.lineno - 1 : end])
+            chunks.append(
+                CodeChunk(
+                    file=str(path),
+                    start_line=node.lineno,
+                    end_line=end,
+                    text=text,
+                    kind="function"
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    else "class",
+                )
+            )
     if not chunks:
-        chunks.append(CodeChunk(file=str(path), start_line=1,
-                                end_line=len(lines), text=source, kind="module"))
+        chunks.append(
+            CodeChunk(
+                file=str(path),
+                start_line=1,
+                end_line=len(lines),
+                text=source,
+                kind="module",
+            )
+        )
     return chunks
 
 
@@ -99,8 +119,7 @@ def retrieve(state: GraphState) -> GraphState:
     """LangGraph node: attach top-2 rag_context chunks to each finding."""
     findings = to_findings(state)
     if not FLAGS.rag:
-        return {"findings": [f.to_dict() for f in findings],
-                "rag_backend": "disabled"}
+        return {"findings": [f.to_dict() for f in findings], "rag_backend": "disabled"}
     chunks: list[CodeChunk] = []
     for path in state.get("files", []):
         chunks.extend(chunk_file(path))
@@ -108,5 +127,4 @@ def retrieve(state: GraphState) -> GraphState:
     for f in findings:
         query = f"{f.rule_name} {f.message} {f.snippet}"
         f.rag_context = index.retrieve(query, k=2)
-    return {"findings": [f.to_dict() for f in findings],
-            "rag_backend": index.backend}
+    return {"findings": [f.to_dict() for f in findings], "rag_backend": index.backend}

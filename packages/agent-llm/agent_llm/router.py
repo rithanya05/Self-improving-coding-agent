@@ -10,6 +10,7 @@ is unreachable, so the router never has to guess. provider_status()
 reports what was requested vs what is actually reachable, so the
 README and dashboard never claim a real model ran when it didn't.
 """
+
 from __future__ import annotations
 
 import os
@@ -63,16 +64,18 @@ def get_llm_provider(settings: LLMSettings | None = None) -> LLMProvider:
     offline and never need an API key."""
     settings = settings or LLMSettings.from_env()
     if settings.provider == "openai":
-        return OpenAIProvider(api_key=settings.openai_api_key,
-                              model=settings.openai_model)
+        return OpenAIProvider(
+            api_key=settings.openai_api_key, model=settings.openai_model
+        )
     if settings.provider == "vllm":
-        return VLLMProvider(url=settings.vllm_url,
-                            model=settings.vllm_model,
-                            api_key=settings.vllm_api_key)
+        return VLLMProvider(
+            url=settings.vllm_url,
+            model=settings.vllm_model,
+            api_key=settings.vllm_api_key,
+        )
     if settings.provider == "rulebased":
         return RuleBasedLLM()
-    return OllamaProvider(url=settings.ollama_url,
-                          model=settings.ollama_model)
+    return OllamaProvider(url=settings.ollama_url, model=settings.ollama_model)
 
 
 def provider_status(settings: LLMSettings | None = None) -> dict:
@@ -88,12 +91,12 @@ def provider_status(settings: LLMSettings | None = None) -> dict:
     }
     requested = settings.provider
     effective = requested if reachable.get(requested) else "rulebased-fallback"
-    return {"requested": requested, "reachable": reachable,
-            "effective": effective}
+    return {"requested": requested, "reachable": reachable, "effective": effective}
 
 
-def review(finding: Finding, rag_context: list[dict],
-           settings: LLMSettings | None = None) -> LLMResult:
+def review(
+    finding: Finding, rag_context: list[dict], settings: LLMSettings | None = None
+) -> LLMResult:
     """Route one finding to the configured provider, timed."""
     provider = get_llm_provider(settings)
     with LATENCY.timed(provider.name):

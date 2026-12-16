@@ -9,6 +9,7 @@ Matching is by (rule_id, line) per case. The two clean cases in the
 dataset exist to catch false positives — a rule that fires on clean
 code costs precision, which is exactly what the gate measures.
 """
+
 from __future__ import annotations
 
 import ast
@@ -102,5 +103,6 @@ def eval_report(metrics: dict, dataset: str = "") -> str:
         if case["fp"] or case["fn"]:
             lines.append(
                 f"- {case['id']}: missed {case['missed'] or 'none'}, "
-                f"extra {case['extra'] or 'none'}")
+                f"extra {case['extra'] or 'none'}"
+            )
     return "\n".join(lines) + "\n"

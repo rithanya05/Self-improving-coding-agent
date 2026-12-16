@@ -7,6 +7,7 @@ the same (rule_id, file, line) shape as
 sample_repos/buggy_calc/ground_truth.json — and are only computed
 when it is passed in.
 """
+
 from __future__ import annotations
 
 from collections import Counter
@@ -21,21 +22,20 @@ def summary(findings: list["Finding"]) -> dict:
     confidence, and the share of findings that ended in an auto-fix."""
     total = len(findings)
     by_action = Counter(f.action for f in findings if f.action)
-    mean_conf = (round(sum(f.confidence for f in findings) / total, 3)
-                 if total else 0.0)
+    mean_conf = round(sum(f.confidence for f in findings) / total, 3) if total else 0.0
     return {
         "total_findings": total,
         "by_severity": dict(Counter(f.severity for f in findings)),
         "by_rule": dict(Counter(f.rule_id for f in findings)),
         "by_action": dict(by_action),
         "mean_confidence": mean_conf,
-        "fix_rate": (round(by_action.get("auto-fix", 0) / total, 3)
-                     if total else 0.0),
+        "fix_rate": (round(by_action.get("auto-fix", 0) / total, 3) if total else 0.0),
     }
 
 
-def precision_recall_f1(findings: list["Finding"],
-                        expected: set[tuple[str, str, int]]) -> dict:
+def precision_recall_f1(
+    findings: list["Finding"], expected: set[tuple[str, str, int]]
+) -> dict:
     """Score a scan against known bugs.
 
     `expected` is a set of (rule_id, file, line) tuples. A finding
@@ -49,8 +49,7 @@ def precision_recall_f1(findings: list["Finding"],
     fn = len(expected - found)
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
-    f1 = (2 * precision * recall / (precision + recall)
-          if precision + recall else 0.0)
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return {
         "precision": round(precision, 3),
         "recall": round(recall, 3),

@@ -81,20 +81,34 @@ def check(tree: ast.AST, filename: str) -> list[Finding]:
                     name = target.attr
                 if name and _SECRET_NAME.search(name):
                     findings.append(_finding(filename, lines, node, name))
-        elif isinstance(node, ast.AnnAssign) and node.value is not None \
-                and _is_secret_value(node.value):
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and node.value is not None
+            and _is_secret_value(node.value)
+        ):
             target = node.target
-            name = target.id if isinstance(target, ast.Name) else \
-                target.attr if isinstance(target, ast.Attribute) else None
+            name = (
+                target.id
+                if isinstance(target, ast.Name)
+                else target.attr
+                if isinstance(target, ast.Attribute)
+                else None
+            )
             if name and _SECRET_NAME.search(name):
                 findings.append(_finding(filename, lines, node, name))
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             all_args = node.args.posonlyargs + node.args.args
-            pairs = list(zip(all_args[len(all_args) - len(node.args.defaults):],
-                             node.args.defaults))
-            pairs += [(arg, default) for arg, default
-                      in zip(node.args.kwonlyargs, node.args.kw_defaults)
-                      if default is not None]
+            pairs = list(
+                zip(
+                    all_args[len(all_args) - len(node.args.defaults) :],
+                    node.args.defaults,
+                )
+            )
+            pairs += [
+                (arg, default)
+                for arg, default in zip(node.args.kwonlyargs, node.args.kw_defaults)
+                if default is not None
+            ]
             for arg, default in pairs:
                 if _SECRET_NAME.search(arg.arg) and _is_secret_value(default):
                     findings.append(_finding(filename, lines, node, arg.arg))

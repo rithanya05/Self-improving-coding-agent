@@ -4,6 +4,7 @@ Precision and recall must both stay at or above the floor (0.80 by
 default), or the change that broke them does not ship. This is the
 check `.github/workflows/nightly-eval.yml` enforces.
 """
+
 from __future__ import annotations
 
 __all__ = ["DEFAULT_FAIL_UNDER", "gate"]

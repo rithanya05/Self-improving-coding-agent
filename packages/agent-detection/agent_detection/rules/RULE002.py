@@ -58,16 +58,18 @@ def check(tree: ast.AST, filename: str) -> list[Finding]:
         if not (isinstance(func, ast.Name) and func.id in _MESSAGES):
             continue
         message, fix = _MESSAGES[func.id]
-        findings.append(Finding(
-            file=filename,
-            rule_id=RULE_ID,
-            rule_name=RULE_NAME,
-            line=node.lineno,
-            col=node.col_offset,
-            severity=SEVERITY,
-            confidence=CONFIDENCE,
-            message=message,
-            snippet=_snippet(lines, node.lineno),
-            suggested_fix=fix,
-        ))
+        findings.append(
+            Finding(
+                file=filename,
+                rule_id=RULE_ID,
+                rule_name=RULE_NAME,
+                line=node.lineno,
+                col=node.col_offset,
+                severity=SEVERITY,
+                confidence=CONFIDENCE,
+                message=message,
+                snippet=_snippet(lines, node.lineno),
+                suggested_fix=fix,
+            )
+        )
     return findings

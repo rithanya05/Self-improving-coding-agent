@@ -7,6 +7,7 @@ it into a ScanRequest the worker can queue. The delivery id is the
 idempotency key — GitHub retries deliveries, and a retried webhook
 must not scan (or open PRs) twice.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -18,10 +19,10 @@ __all__ = ["ScanRequest", "verify_signature", "parse_event"]
 
 @dataclass
 class ScanRequest:
-    repo: str                       # "owner/name"
-    ref: str                        # branch or PR head ref
-    event: str                      # "push" | "pull_request"
-    delivery_id: str = ""           # X-GitHub-Delivery, idempotency key
+    repo: str  # "owner/name"
+    ref: str  # branch or PR head ref
+    event: str  # "push" | "pull_request"
+    delivery_id: str = ""  # X-GitHub-Delivery, idempotency key
     changed_files: list[str] = field(default_factory=list)
     pr_number: int | None = None
 
@@ -34,8 +35,7 @@ def verify_signature(body: bytes, signature_header: str, secret: str) -> bool:
     return hmac.compare_digest(expected, signature_header[7:])
 
 
-def parse_event(event: str, payload: dict,
-                delivery_id: str = "") -> ScanRequest | None:
+def parse_event(event: str, payload: dict, delivery_id: str = "") -> ScanRequest | None:
     """Parse a GitHub webhook payload; None for events we don't scan."""
     repo = (payload.get("repository") or {}).get("full_name", "")
     if event == "push":
@@ -45,8 +45,10 @@ def parse_event(event: str, payload: dict,
         return ScanRequest(
             repo=repo,
             ref=(payload.get("ref") or "").removeprefix("refs/heads/"),
-            event=event, delivery_id=delivery_id,
-            changed_files=sorted(set(changed)))
+            event=event,
+            delivery_id=delivery_id,
+            changed_files=sorted(set(changed)),
+        )
     if event == "pull_request":
         if payload.get("action") not in ("opened", "synchronize", "reopened"):
             return None
@@ -54,6 +56,8 @@ def parse_event(event: str, payload: dict,
         return ScanRequest(
             repo=repo,
             ref=(pr.get("head") or {}).get("ref", ""),
-            event=event, delivery_id=delivery_id,
-            pr_number=pr.get("number"))
+            event=event,
+            delivery_id=delivery_id,
+            pr_number=pr.get("number"),
+        )
     return None

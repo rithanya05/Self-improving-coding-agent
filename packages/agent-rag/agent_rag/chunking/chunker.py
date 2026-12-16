@@ -6,6 +6,7 @@ top-level definitions become a single module chunk; unparseable
 files fall back to a capped whole-file chunk instead of crashing
 the scan.
 """
+
 from __future__ import annotations
 
 import ast
@@ -15,8 +16,18 @@ from agent_core.models import CodeChunk
 
 __all__ = ["chunk_file", "chunk_repo", "SKIP_DIRS"]
 
-SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".agent_chroma",
-             "node_modules", ".tox", "dist", "build", ".eggs"}
+SKIP_DIRS = {
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".agent_chroma",
+    "node_modules",
+    ".tox",
+    "dist",
+    "build",
+    ".eggs",
+}
 
 
 def _read(path: Path) -> str:
@@ -30,23 +41,45 @@ def chunk_file(path: str | Path) -> list[CodeChunk]:
     try:
         tree = ast.parse(source)
     except Exception:
-        return [CodeChunk(file=str(path), start_line=1,
-                          end_line=len(source.splitlines()),
-                          text=source[:2000], kind="module")]
+        return [
+            CodeChunk(
+                file=str(path),
+                start_line=1,
+                end_line=len(source.splitlines()),
+                text=source[:2000],
+                kind="module",
+            )
+        ]
     lines = source.splitlines()
     chunks: list[CodeChunk] = []
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             end = getattr(node, "end_lineno", node.lineno)
-            text = "\n".join(lines[node.lineno - 1:end])
-            kind = ("function" if isinstance(
-                node, (ast.FunctionDef, ast.AsyncFunctionDef)) else "class")
-            chunks.append(CodeChunk(file=str(path), start_line=node.lineno,
-                                    end_line=end, text=text, kind=kind))
+            text = "\n".join(lines[node.lineno - 1 : end])
+            kind = (
+                "function"
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                else "class"
+            )
+            chunks.append(
+                CodeChunk(
+                    file=str(path),
+                    start_line=node.lineno,
+                    end_line=end,
+                    text=text,
+                    kind=kind,
+                )
+            )
     if not chunks:
-        chunks.append(CodeChunk(file=str(path), start_line=1,
-                                end_line=len(lines), text=source,
-                                kind="module"))
+        chunks.append(
+            CodeChunk(
+                file=str(path),
+                start_line=1,
+                end_line=len(lines),
+                text=source,
+                kind="module",
+            )
+        )
     return chunks
 
 

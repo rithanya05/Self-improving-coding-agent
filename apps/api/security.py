@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import os
 
+from agent_ingestion import verify_signature
 from fastapi import HTTPException
 
 from apps.api import deps  # noqa: F401  (puts packages on sys.path)
-from agent_ingestion import verify_signature
 
 
 def require_valid_signature(body: bytes, signature_header: str) -> None:

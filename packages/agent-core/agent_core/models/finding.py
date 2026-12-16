@@ -5,6 +5,7 @@ package passes around. Unchanged from the reference build's models,
 except the action values now read "auto-fix" instead of "auto_fix",
 matching what agent_action actually writes.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -33,11 +34,18 @@ class Finding:
 
     def to_dict(self) -> dict:
         return {
-            "rule_id": self.rule_id, "rule_name": self.rule_name,
-            "file": self.file, "line": self.line, "col": self.col,
-            "severity": self.severity, "confidence": round(self.confidence, 3),
-            "message": self.message, "snippet": self.snippet,
-            "suggested_fix": self.suggested_fix, "action": self.action,
-            "status": self.status, "llm_provider": self.llm_provider,
+            "rule_id": self.rule_id,
+            "rule_name": self.rule_name,
+            "file": self.file,
+            "line": self.line,
+            "col": self.col,
+            "severity": self.severity,
+            "confidence": round(self.confidence, 3),
+            "message": self.message,
+            "snippet": self.snippet,
+            "suggested_fix": self.suggested_fix,
+            "action": self.action,
+            "status": self.status,
+            "llm_provider": self.llm_provider,
             "rag_context": self.rag_context,
         }

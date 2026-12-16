@@ -6,6 +6,7 @@ action the package takes — auto-fix, notify, or log — is recorded as one
 JSON object per line in audit.jsonl, so the full history stays queryable:
 which finding, which action, when, and what happened.
 """
+
 from __future__ import annotations
 
 import json
@@ -19,8 +20,10 @@ if TYPE_CHECKING:
 
 def silent_log(finding: "Finding", log_path: str | Path = "agent.log") -> str:
     """Append a low-confidence finding to the silent log. Returns the line."""
-    line = (f"[LOG] {finding.rule_id} {finding.file}:{finding.line} "
-            f"(conf {finding.confidence:.2f}) — {finding.message}\n")
+    line = (
+        f"[LOG] {finding.rule_id} {finding.file}:{finding.line} "
+        f"(conf {finding.confidence:.2f}) — {finding.message}\n"
+    )
     path = Path(log_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as fh:
@@ -28,9 +31,12 @@ def silent_log(finding: "Finding", log_path: str | Path = "agent.log") -> str:
     return line.strip()
 
 
-def record_action(finding: "Finding", action: str,
-                  detail: dict[str, Any] | None = None,
-                  audit_path: str | Path = "audit.jsonl") -> dict[str, Any]:
+def record_action(
+    finding: "Finding",
+    action: str,
+    detail: dict[str, Any] | None = None,
+    audit_path: str | Path = "audit.jsonl",
+) -> dict[str, Any]:
     """Record one action in the audit trail. Returns the record written."""
     record: dict[str, Any] = {
         "timestamp": datetime.now(timezone.utc).isoformat(),

@@ -5,6 +5,7 @@ with a single `except AgentError`. ConfigError covers everything
 wrong with configuration, with one subclass per failure mode so
 callers can catch exactly what went wrong instead of a bare string.
 """
+
 from __future__ import annotations
 
 

@@ -54,16 +54,18 @@ def check(tree: ast.AST, filename: str) -> list[Finding]:
             continue
         if not _is_broad(node.type):
             continue
-        findings.append(Finding(
-            file=filename,
-            rule_id=RULE_ID,
-            rule_name=RULE_NAME,
-            line=node.lineno,
-            col=node.col_offset,
-            severity=SEVERITY,
-            confidence=CONFIDENCE,
-            message="'except Exception:' is too broad and may hide real bugs",
-            snippet=_snippet(lines, node.lineno),
-            suggested_fix="Catch the specific exception type, or log the error",
-        ))
+        findings.append(
+            Finding(
+                file=filename,
+                rule_id=RULE_ID,
+                rule_name=RULE_NAME,
+                line=node.lineno,
+                col=node.col_offset,
+                severity=SEVERITY,
+                confidence=CONFIDENCE,
+                message="'except Exception:' is too broad and may hide real bugs",
+                snippet=_snippet(lines, node.lineno),
+                suggested_fix="Catch the specific exception type, or log the error",
+            )
+        )
     return findings

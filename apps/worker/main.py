@@ -30,11 +30,11 @@ try:
     from celery import Celery
     from celery.schedules import crontab
 
-    celery_app = Celery("self-improving-coding-agent", broker=REDIS_URL,
-                        backend=REDIS_URL)
+    celery_app = Celery(
+        "self-improving-coding-agent", broker=REDIS_URL, backend=REDIS_URL
+    )
     celery_app.conf.beat_schedule = {
-        name: {"task": cfg["task"],
-               "schedule": crontab(**cfg["schedule"])}
+        name: {"task": cfg["task"], "schedule": crontab(**cfg["schedule"])}
         for name, cfg in BEAT_SCHEDULE.items()
     }
 
@@ -45,6 +45,7 @@ try:
     @celery_app.task(name="agent.nightly_eval")
     def nightly_eval_task() -> dict:
         from agent_eval import run_eval
+
         return run_eval(str(ROOT / "ml" / "eval-datasets"))
 
     @celery_app.task(name="agent.cleanup")

@@ -3,6 +3,7 @@
 Public API: FeatureFlags (the four switches) and FLAGS (the
 process-wide instance read from AGENT_ENABLE_* env vars).
 """
+
 from __future__ import annotations
 
 from .flags import FLAGS, FeatureFlags

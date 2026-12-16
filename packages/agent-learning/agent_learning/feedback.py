@@ -5,6 +5,7 @@ updates the rule's precision in agent_core.storage. Headline metric:
 precision over feedback rounds — the curve that shows the agent
 getting better (or not) as humans judge its fixes.
 """
+
 from __future__ import annotations
 
 import sqlite3
@@ -15,13 +16,19 @@ from agent_core.storage import record_feedback as _record_feedback
 __all__ = ["record_feedback", "precision_over_rounds", "learning_summary"]
 
 
-def record_feedback(conn: sqlite3.Connection, rule_id: str, verdict: str,
-                    finding_id: int | None = None, comment: str = "") -> dict:
+def record_feedback(
+    conn: sqlite3.Connection,
+    rule_id: str,
+    verdict: str,
+    finding_id: int | None = None,
+    comment: str = "",
+) -> dict:
     """Record an accept/reject verdict; returns the rule's updated stats."""
     if verdict not in ("accept", "reject"):
         raise ValueError(f"verdict must be 'accept' or 'reject', got {verdict!r}")
-    return _record_feedback(conn, rule_id, verdict,
-                            finding_id=finding_id, comment=comment)
+    return _record_feedback(
+        conn, rule_id, verdict, finding_id=finding_id, comment=comment
+    )
 
 
 def precision_over_rounds(conn: sqlite3.Connection) -> list[dict]:
@@ -33,8 +40,14 @@ def precision_over_rounds(conn: sqlite3.Connection) -> list[dict]:
         total += 1
         if r["verdict"] == "accept":
             accepted += 1
-        curve.append({"round": total, "precision": round(accepted / total, 3),
-                      "accepted": accepted, "total": total})
+        curve.append(
+            {
+                "round": total,
+                "precision": round(accepted / total, 3),
+                "accepted": accepted,
+                "total": total,
+            }
+        )
     return curve
 
 

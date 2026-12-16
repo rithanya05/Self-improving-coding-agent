@@ -9,6 +9,7 @@ is the point: the stock Chroma default embedding tries to download
 an ONNX model from HuggingFace and fails offline. Labelled
 'hash-tfidf' wherever the embedding is reported.
 """
+
 from __future__ import annotations
 
 import hashlib

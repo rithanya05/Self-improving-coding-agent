@@ -78,7 +78,7 @@ def check(tree: ast.AST, filename: str) -> list[Finding]:
         # Positional defaults align with the tail of posonly + positional args.
         all_args = node.args.posonlyargs + node.args.args
         defaults = node.args.defaults
-        for arg, default in zip(all_args[len(all_args) - len(defaults):], defaults):
+        for arg, default in zip(all_args[len(all_args) - len(defaults) :], defaults):
             if _is_mutable_default(default):
                 findings.append(_finding(filename, lines, node, arg.arg))
         # Keyword-only defaults align one-to-one with kwonlyargs.

@@ -12,6 +12,7 @@ Action values are hyphenated (`auto-fix`, `notify`, `log`), matching
 agent_action — the reference build's `auto_fix` underscore is
 superseded.
 """
+
 from __future__ import annotations
 
 from typing import TypedDict
@@ -35,18 +36,18 @@ NODE_ORDER = (
 class GraphState(TypedDict, total=False):
     repo_path: str
     apply_fixes: bool
-    work_repo: str          # repo copy that fixes are applied to
+    work_repo: str  # repo copy that fixes are applied to
     files: list[str]
-    findings: list[dict]    # Finding.to_dict() — serialisable for LangGraph
+    findings: list[dict]  # Finding.to_dict() — serialisable for LangGraph
     rag_backend: str
     llm_provider: str
     health: dict
     actions: list[dict]
     fixed_files: list[str]
     # optional caller inputs
-    github_repo: str        # "owner/name" for PRs (act node)
-    workdir: str            # where logs/audit land (act node)
-    db_path: str            # SQLite path (learn node)
+    github_repo: str  # "owner/name" for PRs (act node)
+    workdir: str  # where logs/audit land (act node)
+    db_path: str  # SQLite path (learn node)
 
 
 def to_findings(state: GraphState) -> list[Finding]:
@@ -54,8 +55,11 @@ def to_findings(state: GraphState) -> list[Finding]:
     out: list[Finding] = []
     for f in state.get("findings", []):
         if isinstance(f, dict):
-            out.append(Finding(**{k: v for k, v in f.items()
-                                  if k in Finding.__dataclass_fields__}))
+            out.append(
+                Finding(
+                    **{k: v for k, v in f.items() if k in Finding.__dataclass_fields__}
+                )
+            )
         else:
             out.append(f)
     return out

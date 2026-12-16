@@ -7,6 +7,7 @@ mini-project, PostgreSQL (DATABASE_URL) in production. Alembic
 migrations (agent_storage/alembic/) evolve this schema; never edit
 a production table by hand.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -14,8 +15,13 @@ from datetime import datetime, timezone
 from sqlalchemy import DateTime, Float, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-__all__ = ["Base", "FindingRecord", "FeedbackRecord",
-           "RuleStatsRecord", "EvalRunRecord"]
+__all__ = [
+    "Base",
+    "FindingRecord",
+    "FeedbackRecord",
+    "RuleStatsRecord",
+    "EvalRunRecord",
+]
 
 
 class Base(DeclarativeBase):
@@ -40,7 +46,7 @@ class FindingRecord(Base):
     message: Mapped[str] = mapped_column(Text, default="")
     snippet: Mapped[str] = mapped_column(Text, default="")
     suggested_fix: Mapped[str] = mapped_column(Text, default="")
-    action: Mapped[str] = mapped_column(String, default="")   # auto-fix|notify|log
+    action: Mapped[str] = mapped_column(String, default="")  # auto-fix|notify|log
     status: Mapped[str] = mapped_column(String, default="open")
     llm_provider: Mapped[str] = mapped_column(String, default="")
     repo: Mapped[str] = mapped_column(String, default="", index=True)

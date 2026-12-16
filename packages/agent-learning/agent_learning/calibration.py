@@ -11,6 +11,7 @@ feedback yet, calibrated == base.
 Wiring this into the triage node is the next step — triage currently
 routes on raw rule confidence plus the LLM adjustment.
 """
+
 from __future__ import annotations
 
 import sqlite3

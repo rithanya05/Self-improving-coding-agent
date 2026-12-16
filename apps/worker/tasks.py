@@ -37,11 +37,13 @@ def process_scan_request(request: dict) -> dict:
         _seen_deliveries.add(delivery_id)
 
     db_path = os.environ.get("AGENT_DB_PATH", str(ROOT / "agent.db"))
-    with workspace(request["repo"],
-                   ref=request.get("ref") or "main") as repo_path:
-        state = run_scan(str(repo_path), apply_fixes=True,
-                         db_path=db_path,
-                         github_repo=request["repo"])
+    with workspace(request["repo"], ref=request.get("ref") or "main") as repo_path:
+        state = run_scan(
+            str(repo_path),
+            apply_fixes=True,
+            db_path=db_path,
+            github_repo=request["repo"],
+        )
     findings = state.get("findings", [])
     return {
         "status": "scanned",
@@ -54,8 +56,9 @@ def process_scan_request(request: dict) -> dict:
     }
 
 
-def cleanup_stale_workspaces(max_age_hours: float | None = None,
-                             tmp_dir: str | Path | None = None) -> dict:
+def cleanup_stale_workspaces(
+    max_age_hours: float | None = None, tmp_dir: str | Path | None = None
+) -> dict:
     """Remove clone workspaces a crashed scan left behind.
 
     workspace() deletes its clone on exit; this hourly beat job
@@ -65,8 +68,7 @@ def cleanup_stale_workspaces(max_age_hours: float | None = None,
     temp dir is touched.
     """
     if max_age_hours is None:
-        max_age_hours = float(
-            os.environ.get("AGENT_WORKSPACE_MAX_AGE_HOURS", "24"))
+        max_age_hours = float(os.environ.get("AGENT_WORKSPACE_MAX_AGE_HOURS", "24"))
     base = Path(tmp_dir) if tmp_dir else Path(tempfile.gettempdir())
     cutoff = time.time() - max_age_hours * 3600
     removed, kept = [], 0
@@ -79,5 +81,4 @@ def cleanup_stale_workspaces(max_age_hours: float | None = None,
                 removed.append(path.name)
         else:
             kept += 1
-    return {"removed": removed, "kept": kept,
-            "max_age_hours": max_age_hours}
+    return {"removed": removed, "kept": kept, "max_age_hours": max_age_hours}

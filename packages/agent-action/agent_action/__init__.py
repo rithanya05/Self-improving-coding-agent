@@ -4,6 +4,7 @@ The graph's "act" node calls act() here. One finding in, one action out:
 high confidence opens a fix PR, medium notifies a human, low is silently
 logged — and every action is written to the audit trail.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -39,10 +40,15 @@ __all__ = [
 ]
 
 
-def act(finding: "Finding", repo_path: str | Path, repo: str | None = None,
-        verified: bool = False, workdir: str | Path = ".",
-        auto_fix_threshold: float = AUTO_FIX_THRESHOLD,
-        notify_threshold: float = NOTIFY_THRESHOLD) -> dict:
+def act(
+    finding: "Finding",
+    repo_path: str | Path,
+    repo: str | None = None,
+    verified: bool = False,
+    workdir: str | Path = ".",
+    auto_fix_threshold: float = AUTO_FIX_THRESHOLD,
+    notify_threshold: float = NOTIFY_THRESHOLD,
+) -> dict:
     """Route one finding to its calibrated action. Returns the action record.
 
     The proof-of-exploit gate applies first: an unverified auto-fix
@@ -52,8 +58,7 @@ def act(finding: "Finding", repo_path: str | Path, repo: str | None = None,
     Every action is recorded in the audit trail.
     """
     workdir = Path(workdir)
-    action = action_for(finding.confidence,
-                        auto_fix_threshold, notify_threshold)
+    action = action_for(finding.confidence, auto_fix_threshold, notify_threshold)
     if action == "auto-fix" and not is_auto_fixable(finding.confidence, verified):
         action = "notify"
     finding.action = action
@@ -63,10 +68,12 @@ def act(finding: "Finding", repo_path: str | Path, repo: str | None = None,
         if result.get("committed") and repo:
             result["pr"] = open_pr(repo, result["branch"], finding)
         finding.status = "fixed"
-        detail = {"branch": result.get("branch"),
-                  "committed": result.get("committed"),
-                  "pushed": result.get("pushed"),
-                  "pr": result.get("pr")}
+        detail = {
+            "branch": result.get("branch"),
+            "committed": result.get("committed"),
+            "pushed": result.get("pushed"),
+            "pr": result.get("pr"),
+        }
         record_action(finding, action, detail, workdir / "audit.jsonl")
         return {"action": action, **result}
 

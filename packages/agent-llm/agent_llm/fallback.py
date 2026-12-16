@@ -6,6 +6,7 @@ plus the retrieved RAG context. This is what guarantees a scan always
 runs offline with no API key — and what makes the demo numbers honest,
 since they were produced by this fallback, not a real model.
 """
+
 from __future__ import annotations
 
 from agent_core.models import Finding
@@ -25,7 +26,10 @@ class RuleBasedLLM(LLMProvider):
             ctx = f" Similar code in {top.get('file')}:{top.get('start_line')}."
         return LLMResult(
             provider="rulebased (fallback — no LLM backend reachable)",
-            confirmed=True, confidence_adjust=0.0,
+            confirmed=True,
+            confidence_adjust=0.0,
             fix=finding.suggested_fix,
-            explanation=(f"Rule {finding.rule_id} ({finding.rule_name}): "
-                         f"{finding.message}.{ctx}"))
+            explanation=(
+                f"Rule {finding.rule_id} ({finding.rule_name}): {finding.message}.{ctx}"
+            ),
+        )

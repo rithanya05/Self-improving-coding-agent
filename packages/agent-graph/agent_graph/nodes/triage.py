@@ -19,6 +19,7 @@ Set AGENT_ENABLE_LLM=0 to skip the review entirely; actions are then
 routed on raw rule confidence and the provider is reported as
 "disabled".
 """
+
 from __future__ import annotations
 
 from agent_action.calibration import action_for
@@ -38,8 +39,7 @@ def triage(state: GraphState) -> GraphState:
         for f in findings:
             f.llm_provider = "disabled"
             f.action = action_for(f.confidence)
-        return {"findings": [f.to_dict() for f in findings],
-                "llm_provider": "disabled"}
+        return {"findings": [f.to_dict() for f in findings], "llm_provider": "disabled"}
 
     provider = get_llm_provider()
     for f in findings:
@@ -48,8 +48,11 @@ def triage(state: GraphState) -> GraphState:
         if result.fix:
             f.suggested_fix = result.fix
         f.confidence = round(
-            max(0.0, min(1.0, f.confidence + result.confidence_adjust)), 3)
+            max(0.0, min(1.0, f.confidence + result.confidence_adjust)), 3
+        )
         f.action = action_for(f.confidence)
 
-    return {"findings": [f.to_dict() for f in findings],
-            "llm_provider": provider_status().get("effective", provider.name)}
+    return {
+        "findings": [f.to_dict() for f in findings],
+        "llm_provider": provider_status().get("effective", provider.name),
+    }

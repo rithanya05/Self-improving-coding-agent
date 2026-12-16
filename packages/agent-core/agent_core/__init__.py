@@ -3,6 +3,7 @@
 Public API: Finding and CodeChunk from models, and the SQLite
 helpers from storage.
 """
+
 from __future__ import annotations
 
 from .models import CodeChunk, Finding

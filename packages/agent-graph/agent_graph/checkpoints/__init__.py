@@ -24,6 +24,7 @@ Backends, chosen by AGENT_CHECKPOINTER (default "memory"):
     warning rather than raising.
   * none — no persistence; the graph still runs.
 """
+
 from __future__ import annotations
 
 import os
@@ -41,8 +42,7 @@ _KINDS = ("memory", "sqlite", "none")
 def _requested(kind: str | None) -> str:
     kind = (kind or os.getenv("AGENT_CHECKPOINTER", "memory")).strip().lower()
     if kind not in _KINDS:
-        raise ValueError(
-            f"unknown checkpointer {kind!r}; expected one of {_KINDS}")
+        raise ValueError(f"unknown checkpointer {kind!r}; expected one of {_KINDS}")
     return kind
 
 
@@ -69,7 +69,8 @@ def get_checkpointer(kind: str | None = None, db_path: str | None = None):
         log.warning(
             "AGENT_CHECKPOINTER=sqlite but langgraph-checkpoint-sqlite "
             "is not installed; falling back to in-memory checkpoints "
-            "(state will not survive a restart)")
+            "(state will not survive a restart)"
+        )
         return _memory_saver()
     path = db_path or os.getenv("AGENT_CHECKPOINT_DB", "checkpoints.db")
     conn = sqlite3.connect(path, check_same_thread=False)

@@ -3,6 +3,7 @@
 A CodeChunk is a slice of source (one function, class, or module)
 handed to the LLM and RAG. Unchanged from the reference build.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,5 +18,10 @@ class CodeChunk:
     kind: str = "function"  # function | class | module
 
     def to_dict(self) -> dict:
-        return {"file": self.file, "start_line": self.start_line,
-                "end_line": self.end_line, "text": self.text, "kind": self.kind}
+        return {
+            "file": self.file,
+            "start_line": self.start_line,
+            "end_line": self.end_line,
+            "text": self.text,
+            "kind": self.kind,
+        }

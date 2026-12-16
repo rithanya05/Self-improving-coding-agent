@@ -18,6 +18,7 @@ or AGENT_GITHUB_REPO; without it, fixes are branched and committed
 locally in the work copy only. Logs and the audit trail land in
 state["workdir"] (default: current directory).
 """
+
 from __future__ import annotations
 
 import os
@@ -40,7 +41,8 @@ def act(state: GraphState) -> GraphState:
     actions = []
     for f in findings:
         verified = fixes_verified and f.action == "auto-fix"
-        actions.append(act_on_finding(
-            f, work_repo, repo=repo, verified=verified, workdir=workdir))
+        actions.append(
+            act_on_finding(f, work_repo, repo=repo, verified=verified, workdir=workdir)
+        )
 
     return {"findings": [f.to_dict() for f in findings], "actions": actions}

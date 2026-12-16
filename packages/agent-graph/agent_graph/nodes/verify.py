@@ -15,6 +15,7 @@ When apply_fixes was off there is no fixed copy to verify against,
 so findings keep their triage actions; the act node will not open
 PRs without apply_fixes either way.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -45,7 +46,8 @@ def verify(state: GraphState) -> GraphState:
             continue
         if target not in compiles:
             ok, _ = verify_compiles(
-                target.read_text(encoding="utf-8", errors="replace"))
+                target.read_text(encoding="utf-8", errors="replace")
+            )
             compiles[target] = ok
         if not compiles[target]:
             f.action = "notify"

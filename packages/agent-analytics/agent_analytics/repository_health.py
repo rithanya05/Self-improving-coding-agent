@@ -4,6 +4,7 @@ One number, 0-100: start at 100, subtract a weight per finding by
 severity, floor at 0. The same weights the reference build used, so a
 repo that scored 0/100 there still scores 0/100 here.
 """
+
 from __future__ import annotations
 
 from collections import Counter

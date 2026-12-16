@@ -65,18 +65,20 @@ class _UnclosedFileVisitor(ast.NodeVisitor):
             if _is_closed(var, root):
                 continue
             line = getattr(node, "lineno", 1)
-            self.findings.append(Finding(
-                file=self.file,
-                rule_id=RULE_ID,
-                rule_name=RULE_NAME,
-                line=line,
-                col=getattr(node, "col_offset", 0),
-                severity=SEVERITY,
-                confidence=CONFIDENCE,
-                message="File opened with open() is never closed",
-                snippet=_snippet(self.lines, line),
-                suggested_fix="Close the file, or use 'with open(...) as f:'",
-            ))
+            self.findings.append(
+                Finding(
+                    file=self.file,
+                    rule_id=RULE_ID,
+                    rule_name=RULE_NAME,
+                    line=line,
+                    col=getattr(node, "col_offset", 0),
+                    severity=SEVERITY,
+                    confidence=CONFIDENCE,
+                    message="File opened with open() is never closed",
+                    snippet=_snippet(self.lines, line),
+                    suggested_fix="Close the file, or use 'with open(...) as f:'",
+                )
+            )
 
     def visit_Assign(self, node: ast.Assign) -> None:
         if _is_open_call(node.value) and self.scopes:

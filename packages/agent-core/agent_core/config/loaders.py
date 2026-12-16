@@ -9,6 +9,7 @@ Needs PyYAML (`pip install pyyaml`). The reference build reads
 settings from environment variables instead; this loader is the
 YAML layer for the rebuild.
 """
+
 from __future__ import annotations
 
 import os
@@ -55,8 +56,10 @@ def _check_unexpanded(value, path: str = "") -> None:
         match = _UNEXPANDED.search(value)
         if match:
             raise ConfigValueError(
-                path or "config", value,
-                f"environment variable {match.group(1)} is not set")
+                path or "config",
+                value,
+                f"environment variable {match.group(1)} is not set",
+            )
     elif isinstance(value, dict):
         for k, v in value.items():
             _check_unexpanded(v, f"{path}.{k}" if path else str(k))
@@ -73,19 +76,22 @@ def _validate(config: dict) -> None:
             raise ConfigKeyError(key)
     provider = config["llm"].get("provider")
     if provider not in LLM_PROVIDERS:
-        raise ConfigValueError("llm.provider", provider,
-                               f"must be one of {', '.join(LLM_PROVIDERS)}")
+        raise ConfigValueError(
+            "llm.provider", provider, f"must be one of {', '.join(LLM_PROVIDERS)}"
+        )
     detection = config["detection"]
     for key in ("auto_fix_confidence", "notify_confidence"):
         value = detection.get(key)
         if not isinstance(value, (int, float)) or not 0 <= value <= 1:
-            raise ConfigValueError(f"detection.{key}", value,
-                                   "must be a number between 0 and 1")
+            raise ConfigValueError(
+                f"detection.{key}", value, "must be a number between 0 and 1"
+            )
     if detection["auto_fix_confidence"] < detection["notify_confidence"]:
         raise ConfigValueError(
             "detection.auto_fix_confidence",
             detection["auto_fix_confidence"],
-            "must be >= detection.notify_confidence")
+            "must be >= detection.notify_confidence",
+        )
 
 
 def load_config(env: str = "dev", config_dir: str | Path | None = None) -> dict:
@@ -95,8 +101,9 @@ def load_config(env: str = "dev", config_dir: str | Path | None = None) -> dict:
     if not path.is_file():
         raise ConfigFileNotFoundError(str(path))
     if yaml is None:
-        raise ConfigParseError(str(path), "PyYAML is not installed "
-                               "(pip install pyyaml)")
+        raise ConfigParseError(
+            str(path), "PyYAML is not installed (pip install pyyaml)"
+        )
     try:
         with path.open() as f:
             config = yaml.safe_load(f)

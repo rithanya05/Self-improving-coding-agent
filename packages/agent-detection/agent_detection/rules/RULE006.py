@@ -100,16 +100,18 @@ def check(tree: ast.AST, filename: str) -> list[Finding]:
             fix = "Remove shell=True and pass the command as a list"
         if message is None:
             continue
-        findings.append(Finding(
-            file=filename,
-            rule_id=RULE_ID,
-            rule_name=RULE_NAME,
-            line=node.lineno,
-            col=node.col_offset,
-            severity=SEVERITY,
-            confidence=CONFIDENCE,
-            message=message,
-            snippet=_snippet(lines, node.lineno),
-            suggested_fix=fix,
-        ))
+        findings.append(
+            Finding(
+                file=filename,
+                rule_id=RULE_ID,
+                rule_name=RULE_NAME,
+                line=node.lineno,
+                col=node.col_offset,
+                severity=SEVERITY,
+                confidence=CONFIDENCE,
+                message=message,
+                snippet=_snippet(lines, node.lineno),
+                suggested_fix=fix,
+            )
+        )
     return findings
